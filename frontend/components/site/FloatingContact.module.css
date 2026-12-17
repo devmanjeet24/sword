@@ -1,10 +1,19 @@
-.wrap { position: fixed; right: 16px; bottom: 16px; z-index: 60; display: flex; flex-direction: column; gap: 12px; }
-.btn { display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 50%; color: #fff; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25); transition: transform 0.25s var(--ease); }
-.btn:hover { transform: scale(1.08); }
-.whatsapp { background: #1b7f4a; /* darker WhatsApp green: white icon passes 3:1 */ animation: pulse 2.4s ease-out infinite; }
+.wrap { position: fixed; right: 20px; bottom: 20px; z-index: 60; display: flex; flex-direction: column; gap: 14px; }
+:global(body[data-menu-open="true"]) .wrap { display: none; } /* hidden while the mobile menu is open */
+
+.btn { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 50%; color: #fff; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease); }
+@media (min-width: 768px) { .btn { width: 60px; height: 60px; } }
+.btn:hover { transform: scale(1.08); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35); }
+
+.whatsapp { background: #25d366; } /* WhatsApp brand green */
 .call { background: var(--maroon); }
-@keyframes pulse {
-  0% { box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25), 0 0 0 0 rgba(27, 127, 74, 0.55); }
-  70% { box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25), 0 0 0 16px rgba(27, 127, 74, 0); }
-  100% { box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25), 0 0 0 0 rgba(27, 127, 74, 0); }
+
+/* Pulse ring on WhatsApp */
+.whatsapp::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #25d366; z-index: -1; animation: ring 2.4s ease-out infinite; }
+@keyframes ring { 0% { transform: scale(1); opacity: 0.55; } 100% { transform: scale(1.7); opacity: 0; } }
+
+/* Label that slides out to the left on desktop hover/focus */
+.tip { position: absolute; right: calc(100% + 12px); top: 50%; padding: 10px 16px; border-radius: 10px; background: var(--charcoal); color: #fff; font-size: 0.9375rem; font-weight: 500; white-space: nowrap; pointer-events: none; opacity: 0; transform: translate(12px, -50%); transition: opacity 0.2s var(--ease), transform 0.2s var(--ease); }
+@media (hover: hover) and (min-width: 1024px) {
+  .btn:hover .tip, .btn:focus-visible .tip { opacity: 1; transform: translate(0, -50%); }
 }

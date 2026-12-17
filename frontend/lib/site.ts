@@ -22,9 +22,9 @@ export const siteConfig = {
   email: "hello@example.com",
   nav: [
     { label: "Home", href: "/" },
-    { label: "Categories", href: "/categories", children: categories.map((c) => ({ label: c.name, href: `/category/${c.slug}` })) },
+    { label: "Categories", href: "/categories", children: categories.map((c) => ({ label: c.name, href: `/category/${c.slug}`, description: c.blurb })) },
     { label: "All Products", href: "/products" },
-  ] as { label: string; href: string; children?: { label: string; href: string }[] }[],
+  ] as { label: string; href: string; children?: { label: string; href: string; description?: string }[] }[],
   footerLinks: [
     { label: "Our Story", href: "/our-story" },
     { label: "About Us", href: "/about" },

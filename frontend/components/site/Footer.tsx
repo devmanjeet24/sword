@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Mail, Phone } from "lucide-react";
 import { siteConfig } from "@/lib/site";
 import CurrentYear from "./CurrentYear";
 import styles from "./Footer.module.css";
@@ -24,8 +25,16 @@ export default function Footer() {
         <div>
           <h2 className={styles.heading}>Contact</h2>
           <ul className={styles.list}>
-            <li><a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a></li>
-            <li><a href={`tel:${siteConfig.phoneNumber}`}>{siteConfig.phoneNumber}</a></li>
+            <li>
+              <a href={`mailto:${siteConfig.email}`} className={styles.contactRow}>
+                <Mail size={20} strokeWidth={2} aria-hidden="true" /> {siteConfig.email}
+              </a>
+            </li>
+            <li>
+              <a href={`tel:${siteConfig.phoneNumber}`} className={styles.contactRow}>
+                <Phone size={20} strokeWidth={2} aria-hidden="true" /> {siteConfig.phoneNumber}
+              </a>
+            </li>
           </ul>
         </div>
       </div>

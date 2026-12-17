@@ -1,40 +1,74 @@
-.header { position: sticky; top: 0; z-index: 50; background: var(--cream); border-bottom: 1px solid var(--line); transition: box-shadow 0.3s var(--ease); }
-.scrolled { box-shadow: 0 4px 16px rgba(42, 39, 36, 0.12); }
-.bar { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: var(--space-4); }
-.logo { font-family: var(--font-heading); font-size: 1.35rem; font-weight: 700; color: var(--maroon); white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* ---------- Header shell ---------- */
+.header { position: fixed; top: 0; left: 0; right: 0; z-index: 100; transition: background-color 0.3s var(--ease), box-shadow 0.3s var(--ease), color 0.3s var(--ease), backdrop-filter 0.3s; }
+.inner { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); height: var(--nav-h); max-width: 1280px; margin-inline: auto; padding-inline: var(--gutter); transition: height 0.3s var(--ease); }
+@media (min-width: 1024px) { .scrolled .inner { height: 72px; } }
+.spacer { height: var(--nav-h); }
 
-.desktopNav { display: none; align-items: center; gap: var(--space-6); margin-left: auto; margin-right: var(--space-6); }
-.link { position: relative; background: none; border: 0; padding: 0.4rem 0; font: inherit; font-weight: 500; color: var(--charcoal); cursor: pointer; transition: color 0.2s; }
-.link::after { content: ""; position: absolute; left: 0; bottom: 0; width: 100%; height: 2px; background: var(--gold); transform: scaleX(0); transform-origin: left; transition: transform 0.25s var(--ease); }
-.link:hover, .active { color: var(--maroon); }
-.link:hover::after, .link.active::after { transform: scaleX(1); }
-.caret { font-size: 0.7em; }
+/* Transparent over the home hero, solid everywhere else / after scrolling */
+.clear { background: transparent; color: #fff; }
+.solid { background: rgba(251, 246, 234, 0.94); color: var(--charcoal); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+.solid.scrolled { box-shadow: 0 6px 24px rgba(35, 31, 28, 0.1); }
 
-/* Desktop dropdown: opens on hover, keyboard focus, or click */
-.dropdown { position: relative; }
-.menu { position: absolute; top: 100%; left: -0.5rem; min-width: 230px; padding: var(--space-2) 0; list-style: none; background: var(--cream); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity 0.2s var(--ease), transform 0.2s var(--ease), visibility 0.2s; }
-.dropdown:hover .menu, .dropdown:focus-within .menu, .open .menu { opacity: 1; visibility: visible; transform: none; }
-.menu a { display: block; padding: 0.55rem 1rem; transition: background 0.2s, color 0.2s; }
-.menu a:hover, .menu a.active { background: var(--cream-2); color: var(--maroon); }
+.logo { font-family: var(--font-heading); font-size: 1.75rem; font-weight: 700; line-height: 1; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: inherit; }
+@media (min-width: 1024px) { .logo { font-size: 1.875rem; } }
+.solid .logo { color: var(--maroon); }
 
-.actions { display: flex; align-items: center; gap: var(--space-3); }
-.cart { position: relative; display: inline-flex; padding: 0.4rem; background: none; border: 0; cursor: pointer; color: var(--charcoal); transition: color 0.2s, transform 0.2s var(--ease); }
-.cart:hover { color: var(--maroon); transform: translateY(-1px); }
-.badge { position: absolute; top: -2px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--maroon); color: #fff; font-size: 0.7rem; font-weight: 700; line-height: 18px; text-align: center; animation: pop 0.35s var(--ease); }
+/* ---------- Desktop links ---------- */
+.desktopNav { display: none; align-items: stretch; align-self: stretch; gap: 36px; margin-inline: auto; }
+.desktopNav > .link { align-self: center; }
+.link { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 8px 0; background: none; border: 0; font-size: 1.0625rem; font-weight: 500; color: inherit; cursor: pointer; transition: color 0.25s var(--ease); }
+.link::after { content: ""; position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: var(--gold); border-radius: 2px; transition: width 0.3s var(--ease); }
+.link:hover::after, .link.active::after { width: 100%; }
+.solid .link:hover, .solid .link.active { color: var(--maroon); }
+.clear .link:hover { color: #f2dfa8; }
+
+.chevron { transition: transform 0.25s var(--ease); }
+.chevronOpen { transform: rotate(180deg); }
+
+/* Dropdown card: 8px below the nav; the padding-top bridges the gap so hover isn't lost */
+.dropdown { position: relative; display: flex; align-items: center; } /* full header height, so the card opens 8px below the nav bar */
+.menuPos { position: absolute; top: 100%; left: -20px; padding-top: 8px; opacity: 0; visibility: hidden; transform: translateY(8px); transition: opacity 0.22s var(--ease), transform 0.22s var(--ease), visibility 0.22s; }
+.menuOpen { opacity: 1; visibility: visible; transform: none; }
+.menu { list-style: none; width: 360px; padding: 8px; background: var(--white); color: var(--charcoal); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); }
+.menuItem { display: flex; flex-direction: column; gap: 2px; padding: 12px 16px; border-radius: 12px; transition: background-color 0.2s; }
+.menuItem:hover, .menuItem:focus-visible { background: var(--cream-2); }
+.menuItemActive { background: var(--cream-2); }
+.menuName { font-weight: 600; font-size: 1rem; color: var(--charcoal); }
+.menuItem:hover .menuName, .menuItemActive .menuName { color: var(--maroon); }
+.menuDesc { font-size: 0.875rem; line-height: 1.4; color: var(--charcoal-soft); }
+
+/* ---------- Icon buttons (cart, hamburger) ---------- */
+.actions { display: flex; align-items: center; gap: 4px; }
+.iconBtn { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; padding: 0; background: none; border: 0; border-radius: 50%; color: inherit; cursor: pointer; transition: background-color 0.2s, color 0.2s, transform 0.2s var(--ease); }
+.iconBtn:hover { background: rgba(110, 26, 38, 0.1); transform: translateY(-1px); }
+.clear .iconBtn:hover { background: rgba(255, 255, 255, 0.18); }
+.solid .iconBtn { color: var(--charcoal); }
+.badge { position: absolute; top: 2px; right: 0; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--maroon); color: #fff; font-size: 0.75rem; font-weight: 700; line-height: 20px; text-align: center; box-shadow: 0 0 0 2px var(--cream); animation: pop 0.35s var(--ease); }
 @keyframes pop { 0% { transform: scale(0.4); } 60% { transform: scale(1.3); } 100% { transform: scale(1); } }
 
-.burger { display: inline-flex; flex-direction: column; justify-content: center; gap: 5px; width: 40px; height: 40px; padding: 0 9px; background: none; border: 0; cursor: pointer; }
-.burger span { height: 2px; background: var(--charcoal); border-radius: 2px; }
+/* ---------- Mobile / tablet (under 1024px) ---------- */
+.overlay { position: fixed; inset: 0; z-index: 110; background: rgba(20, 15, 12, 0.6); opacity: 0; visibility: hidden; transition: opacity 0.25s var(--ease), visibility 0.25s; }
+.overlayOpen { opacity: 1; visibility: visible; }
 
-/* Mobile panel: slides down using a grid-rows transition */
-.panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.3s var(--ease); background: var(--cream); }
-.panelOpen { grid-template-rows: 1fr; border-top: 1px solid var(--line); }
-.panelInner { overflow: hidden; padding-inline: var(--space-4); }
-.mLink { display: flex; justify-content: space-between; width: 100%; padding: 0.9rem 0; background: none; border: 0; border-bottom: 1px solid var(--line); font: inherit; font-weight: 500; color: var(--charcoal); text-align: left; cursor: pointer; }
-.mSub { list-style: none; padding: var(--space-2) 0 var(--space-2) var(--space-4); }
-.mSub a { display: block; padding: 0.55rem 0; color: var(--charcoal-soft); }
+.panel { position: fixed; top: 0; right: 0; bottom: 0; z-index: 120; display: flex; flex-direction: column; width: 88%; max-width: 380px; background: var(--cream); color: var(--charcoal); box-shadow: -12px 0 40px rgba(0, 0, 0, 0.25); transform: translateX(100%); visibility: hidden; transition: transform 0.25s var(--ease), visibility 0.25s; }
+.panelOpen { transform: none; visibility: visible; }
+.panelHead { display: flex; align-items: center; justify-content: space-between; height: var(--nav-h); padding: 0 var(--gutter) 0 24px; border-bottom: 1px solid var(--line); flex: none; }
+.panelTitle { font-family: var(--font-heading); font-size: 1.75rem; font-weight: 700; color: var(--maroon); }
+.iconBtnDark { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; padding: 0; background: none; border: 0; border-radius: 50%; color: var(--charcoal); cursor: pointer; transition: background-color 0.2s; }
+.iconBtnDark:hover { background: var(--cream-2); }
 
-@media (min-width: 900px) {
+.panelNav { flex: 1; overflow-y: auto; padding: 8px 24px; }
+.row { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 56px; padding: 0; background: none; border: 0; border-bottom: 1px solid var(--line); font-size: 1.25rem; font-weight: 500; text-align: left; color: var(--charcoal); cursor: pointer; transition: color 0.2s; }
+.row:hover, .rowActive { color: var(--maroon); }
+.accordion { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.28s var(--ease); }
+.accordionOpen { grid-template-rows: 1fr; }
+.accordionInner { overflow: hidden; list-style: none; padding-left: 20px; }
+.subRow { display: flex; align-items: center; min-height: 52px; font-size: 1.0625rem; color: var(--charcoal-soft); border-bottom: 1px solid var(--line); transition: color 0.2s; }
+.subRow:hover { color: var(--maroon); }
+.panelFoot { display: grid; gap: 12px; flex: none; padding: 20px 24px calc(20px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--cream-2); }
+.panelFoot :global(.btn) { width: 100%; min-height: 52px; }
+
+@media (min-width: 1024px) {
   .desktopNav { display: flex; }
-  .burger, .panel { display: none; }
+  .burger, .overlay, .panel { display: none; }
 }

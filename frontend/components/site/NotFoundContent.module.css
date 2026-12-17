@@ -1,4 +1,4 @@
-.wrap { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--space-3); padding-block: clamp(4rem, 12vw, 8rem); }
-.code { font-family: var(--font-heading); font-size: clamp(4rem, 14vw, 7rem); line-height: 1; color: var(--gold-dark); }
+.wrap { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--space-4); padding-block: clamp(5rem, 14vw, 9rem); }
+.code { font-family: var(--font-heading); font-size: clamp(5rem, 16vw, 9rem); font-weight: 700; line-height: 1; color: var(--gold-dark); }
 .text { color: var(--charcoal-soft); }
-.btns { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); margin-top: var(--space-4); }
+.btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-top: var(--space-6); }

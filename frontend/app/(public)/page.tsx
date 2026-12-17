@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import ImagePlaceholder from "@/components/site/ImagePlaceholder";
 import ProductCard from "@/components/site/ProductCard";
 import Reveal from "@/components/site/Reveal";
@@ -25,9 +26,10 @@ export default function Home() {
       <section className={styles.hero}>
         <div className={styles.heroBg}><ImagePlaceholder ratio="auto" variant="maroon" /></div>
         <div className={styles.heroShade} />
+        <div className={styles.heroSheen} aria-hidden="true" />
         <div className={`container ${styles.heroInner}`}>
-          <p className={`${styles.eyebrow} fade-up`}>Hand-forged blades</p>
-          <h1 className={`${styles.heroTitle} fade-up`} style={{ animationDelay: "0.1s" }}>
+          <p className="eyebrow fade-up">Hand-forged blades</p>
+          <h1 className="fade-up" style={{ animationDelay: "0.1s" }}>
             Forged by hand, carried with pride
           </h1>
           <p className={`${styles.heroText} fade-up`} style={{ animationDelay: "0.2s" }}>
@@ -51,9 +53,9 @@ export default function Home() {
             {categories.map((c, i) => (
               <Reveal key={c.slug} delay={i * 70}>
                 <Link href={`/category/${c.slug}`} className={styles.catCard}>
-                  <div className={styles.catImg}><ImagePlaceholder ratio="1 / 1" variant={variants[i]} /></div>
+                  <div className={styles.catImg}><ImagePlaceholder ratio="4 / 5" variant={variants[i]} /></div>
                   <h3>{c.name}</h3>
-                  <span className={styles.shop}>Shop now →</span>
+                  <span className={styles.shop}>Shop now <ArrowRight size={20} strokeWidth={2} aria-hidden="true" /></span>
                 </Link>
               </Reveal>
             ))}
@@ -85,8 +87,8 @@ export default function Home() {
           <Reveal>
             <ImagePlaceholder ratio="4 / 3" variant="charcoal" label="The forge" />
           </Reveal>
-          <Reveal delay={100}>
-            <p className={styles.eyebrowDark}>Our craft</p>
+          <Reveal delay={100} className={styles.storyCopy}>
+            <p className="eyebrow">Our craft</p>
             <h2>Shaped by fire, finished by hand</h2>
             <p className={styles.storyText}>
               Every blade begins as a bar of steel, heated until it glows and hammered into shape over hours.
@@ -107,7 +109,7 @@ export default function Home() {
             {testimonials.map((t, i) => (
               <Reveal key={i} delay={i * 90}>
                 <figure className={styles.quote}>
-                  <Stars rating={t.rating} size={18} />
+                  <Stars rating={t.rating} size={24} />
                   <blockquote>“{t.quote}”</blockquote>
                   <figcaption>{t.name}, {t.place}</figcaption>
                 </figure>
