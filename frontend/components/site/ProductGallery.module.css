@@ -1,0 +1,12 @@
+.gallery { display: grid; gap: var(--space-3); }
+.main { overflow: hidden; border-radius: var(--radius); border: 1px solid var(--line); }
+.mainInner { animation: fade 0.45s var(--ease) both; }
+.mainInner > * { transition: transform 0.6s var(--ease); }
+.main:hover .mainInner > * { transform: scale(1.05); } /* gentle hover zoom */
+.imgBox { position: relative; width: 100%; }
+.img { object-fit: cover; }
+.thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-3); }
+.thumb { padding: 0; overflow: hidden; border: 2px solid transparent; border-radius: var(--radius); background: none; cursor: pointer; opacity: 0.7; transition: opacity 0.2s, border-color 0.2s, transform 0.2s var(--ease); }
+.thumb:hover { opacity: 1; transform: translateY(-2px); }
+.thumbActive, .thumbActive:hover { opacity: 1; border-color: var(--maroon); }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }

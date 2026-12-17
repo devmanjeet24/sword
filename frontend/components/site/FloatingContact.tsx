@@ -1,8 +1,13 @@
+"use client";
+
+import { useCart } from "@/lib/cart";
 import { siteConfig, whatsappLink } from "@/lib/site";
 import styles from "./FloatingContact.module.css";
 
 // Two round buttons fixed at the bottom-right, stacked vertically.
 export default function FloatingContact() {
+  const { isOpen } = useCart();
+  if (isOpen) return null; // never cover the drawer's buttons
   return (
     <div className={styles.wrap}>
       <a

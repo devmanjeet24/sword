@@ -13,7 +13,7 @@ export default function Footer() {
         </div>
 
         <div>
-          <h3 className={styles.heading}>Information</h3>
+          <h2 className={styles.heading}>Information</h2>
           <ul className={styles.list}>
             {siteConfig.footerLinks.map((l) => (
               <li key={l.href}><Link href={l.href}>{l.label}</Link></li>
@@ -22,7 +22,7 @@ export default function Footer() {
         </div>
 
         <div>
-          <h3 className={styles.heading}>Contact</h3>
+          <h2 className={styles.heading}>Contact</h2>
           <ul className={styles.list}>
             <li><a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a></li>
             <li><a href={`tel:${siteConfig.phoneNumber}`}>{siteConfig.phoneNumber}</a></li>

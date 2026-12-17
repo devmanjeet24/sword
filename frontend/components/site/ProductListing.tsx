@@ -29,6 +29,7 @@ export default function ProductListing({ products, showFilters = true }: { produ
   return (
     <section className="section" style={{ paddingTop: "var(--space-8)" }}>
       <div className="container">
+        <h2 className="sr-only">Product list</h2>
         <div className={styles.bar}>
           {showFilters && (
             <div className={styles.chips} role="group" aria-label="Filter by category">

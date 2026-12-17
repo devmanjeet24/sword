@@ -34,7 +34,7 @@
 
 /* ---------- Craft story ---------- */
 .story { display: grid; gap: var(--space-8); align-items: center; }
-.eyebrowDark { text-transform: uppercase; letter-spacing: 0.18em; font-size: 0.8rem; color: var(--gold); margin-bottom: var(--space-2); }
+.eyebrowDark { text-transform: uppercase; letter-spacing: 0.18em; font-size: 0.8rem; color: var(--gold-dark); font-weight: 600; margin-bottom: var(--space-2); }
 .storyText { margin: var(--space-4) 0 var(--space-6); color: var(--charcoal-soft); }
 @media (min-width: 850px) { .story { grid-template-columns: 1fr 1fr; gap: 4rem; } }
 

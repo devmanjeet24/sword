@@ -5,6 +5,11 @@ import ProductListing from "@/components/site/ProductListing";
 import { getProductsByCategory } from "@/lib/products";
 import { categories } from "@/lib/site";
 
+// Every known slug is prerendered by generateStaticParams. We opt out of the
+// "instant navigation" check because wrapping the page in <Suspense> would make
+// unknown slugs return a streamed 200 instead of a real 404 status code.
+export const instant = false;
+
 type Props = { params: Promise<{ slug: string }> };
 
 const findCategory = (slug: string) => categories.find((c) => c.slug === slug);

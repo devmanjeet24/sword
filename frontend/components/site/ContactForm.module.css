@@ -1,0 +1,5 @@
+.form { display: grid; gap: var(--space-4); }
+.form label { display: grid; gap: var(--space-2); font-weight: 500; font-size: 0.95rem; }
+.form input, .form textarea { padding: 0.7rem 0.85rem; border: 1.5px solid var(--line); border-radius: var(--radius); background: #fffdf8; font: inherit; color: var(--charcoal); transition: border-color 0.2s; }
+.form input:focus, .form textarea:focus { outline: none; border-color: var(--maroon); }
+.notice { min-height: 1.4em; color: var(--maroon); font-weight: 600; font-size: 0.9rem; }

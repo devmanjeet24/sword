@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { MAX_QTY, MIN_QTY, useCart } from "@/lib/cart";
@@ -11,18 +12,34 @@ import styles from "./CartDrawer.module.css";
 export default function CartDrawer() {
   const { items, subtotal, totalItems, isOpen, closeCart, updateQty, removeItem, toast } = useCart();
   const closeBtn = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLElement>(null);
 
-  // Esc to close, lock body scroll, and move focus into the drawer while open.
+  // While open: Esc closes, Tab is trapped inside, body scroll is locked, focus
+  // moves into the drawer and returns to the button that opened it on close.
   useEffect(() => {
     if (!isOpen) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeCart();
+    const opener = document.activeElement as HTMLElement | null;
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") return closeCart();
+      if (e.key !== "Tab" || !drawerRef.current) return;
+      const focusable = drawerRef.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])');
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    };
+
     document.addEventListener("keydown", onKey);
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    closeBtn.current?.focus();
+    const focusTimer = setTimeout(() => closeBtn.current?.focus(), 60);
     return () => {
+      clearTimeout(focusTimer);
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = prev;
+      opener?.focus();
     };
   }, [isOpen, closeCart]);
 
@@ -31,6 +48,7 @@ export default function CartDrawer() {
       <div className={`${styles.overlay} ${isOpen ? styles.overlayOpen : ""}`} onClick={closeCart} aria-hidden="true" />
 
       <aside
+        ref={drawerRef}
         className={`${styles.drawer} ${isOpen ? styles.drawerOpen : ""}`}
         role="dialog"
         aria-modal="true"
@@ -53,8 +71,7 @@ export default function CartDrawer() {
               <li key={item.productId} className={styles.item}>
                 <div className={styles.thumb}>
                   {item.image ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={item.image} alt={item.name} />
+                    <Image src={item.image} alt={item.name} fill sizes="72px" className={styles.thumbImg} />
                   ) : (
                     <ImagePlaceholder ratio="1 / 1" variant="charcoal" />
                   )}

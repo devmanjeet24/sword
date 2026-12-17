@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useAddToCart } from "@/lib/cart";
 import { formatPrice } from "@/lib/site";
@@ -21,8 +22,9 @@ export default function ProductCard({ product }: { product: Product }) {
     <article className={styles.card}>
       <div className={styles.media}>
         {product.images[0] ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={product.images[0]} alt={product.name} className={styles.img} />
+          <div className={styles.imgBox}>
+            <Image src={product.images[0]} alt={product.name} fill sizes="(min-width: 1000px) 25vw, (min-width: 640px) 33vw, 50vw" className={styles.img} />
+          </div>
         ) : (
           <ImagePlaceholder ratio="4 / 5" variant={variant} label={product.name} />
         )}

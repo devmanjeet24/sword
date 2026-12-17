@@ -1,7 +1,7 @@
 .header { position: sticky; top: 0; z-index: 50; background: var(--cream); border-bottom: 1px solid var(--line); transition: box-shadow 0.3s var(--ease); }
 .scrolled { box-shadow: 0 4px 16px rgba(42, 39, 36, 0.12); }
 .bar { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: var(--space-4); }
-.logo { font-family: var(--font-heading); font-size: 1.35rem; font-weight: 700; color: var(--maroon); white-space: nowrap; }
+.logo { font-family: var(--font-heading); font-size: 1.35rem; font-weight: 700; color: var(--maroon); white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
 .desktopNav { display: none; align-items: center; gap: var(--space-6); margin-left: auto; margin-right: var(--space-6); }
 .link { position: relative; background: none; border: 0; padding: 0.4rem 0; font: inherit; font-weight: 500; color: var(--charcoal); cursor: pointer; transition: color 0.2s; }

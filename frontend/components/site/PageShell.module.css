@@ -1,0 +1,9 @@
+.wrap { max-width: 760px; }
+.notice { margin-bottom: var(--space-6); padding: var(--space-3) var(--space-4); background: #fff6dc; border-left: 4px solid var(--gold); border-radius: var(--radius); font-size: 0.9rem; }
+.prose { font-size: 1.02rem; line-height: 1.75; color: var(--charcoal); }
+.prose h2 { margin: var(--space-8) 0 var(--space-3); font-size: 1.4rem; }
+.prose h2:first-child { margin-top: 0; }
+.prose p { margin-bottom: var(--space-4); color: var(--charcoal-soft); }
+.prose ul { margin: 0 0 var(--space-4) 1.25rem; color: var(--charcoal-soft); }
+.prose li { margin-bottom: var(--space-2); }
+.prose a { color: var(--maroon); text-decoration: underline; }

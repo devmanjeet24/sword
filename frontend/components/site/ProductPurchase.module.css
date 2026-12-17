@@ -1,0 +1,9 @@
+.wrap { display: grid; gap: var(--space-3); }
+.row { display: flex; gap: var(--space-3); }
+.qty { display: inline-flex; align-items: center; border: 1.5px solid var(--line); border-radius: var(--radius); background: #fffdf8; }
+.qty button { width: 40px; height: 100%; min-height: 46px; background: none; border: 0; font-size: 1.2rem; cursor: pointer; color: var(--charcoal); }
+.qty button:hover:not(:disabled) { background: var(--cream-2); }
+.qty button:disabled { opacity: 0.35; cursor: not-allowed; }
+.qty span { min-width: 34px; text-align: center; font-weight: 600; }
+.add { flex: 1; }
+.wa { width: 100%; }

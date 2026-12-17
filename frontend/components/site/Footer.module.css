@@ -6,5 +6,5 @@
 .list { list-style: none; display: grid; gap: var(--space-2); }
 .list a { color: #e9e2d2; transition: color 0.2s; }
 .list a:hover { color: var(--gold); }
-.copy { border-top: 1px solid rgba(255, 255, 255, 0.12); padding-block: var(--space-4); font-size: 0.85rem; color: #bdb4a2; text-align: center; }
-@media (min-width: 768px) { .grid { grid-template-columns: 1.4fr 1fr 1fr; } }
+.copy { border-top: 1px solid rgba(255, 255, 255, 0.12); padding-block: var(--space-4); font-size: 0.85rem; color: #bdb4a2; text-align: center; padding-bottom: 5.5rem; }
+@media (min-width: 768px) { .grid { grid-template-columns: 1.4fr 1fr 1fr; } .copy { padding-bottom: var(--space-4); } }
