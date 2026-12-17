@@ -1,7 +1,14 @@
 import type { NextConfig } from "next";
 
+// Where the FastAPI backend lives (server-side only).
+const BACKEND_URL = process.env.BACKEND_URL ?? "http://localhost:8000";
+
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Same-origin setup: the browser only talks to Next.js, which proxies /api/* to FastAPI.
+  // This keeps the httpOnly auth cookie first-party (no CORS / third-party cookie issues).
+  async rewrites() {
+    return [{ source: "/api/:path*", destination: `${BACKEND_URL}/api/:path*` }];
+  },
   experimental: {
     agentFeedback: true,
   },
