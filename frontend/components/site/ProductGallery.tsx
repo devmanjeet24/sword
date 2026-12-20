@@ -7,18 +7,10 @@ import styles from "./ProductGallery.module.css";
 
 type Props = { name: string; images: string[] };
 
-// Placeholder "photos" used until real images exist: different gradients + captions.
-const placeholders = [
-  { variant: "maroon", label: "Full blade" },
-  { variant: "charcoal", label: "Hilt detail" },
-  { variant: "gold", label: "Engraving" },
-  { variant: "maroon", label: "In scabbard" },
-] as const;
-
 // One large image + a row of thumbnails. Clicking a thumbnail swaps the main image.
 export default function ProductGallery({ name, images }: Props) {
   const [active, setActive] = useState(0);
-  const count = images.length > 0 ? Math.min(images.length, 4) : placeholders.length;
+  const count = images.length;
 
   const render = (i: number, ratio: string, withLabel: boolean) =>
     images[i] ? (
@@ -33,7 +25,7 @@ export default function ProductGallery({ name, images }: Props) {
         />
       </div>
     ) : (
-      <ImagePlaceholder ratio={ratio} variant={placeholders[i].variant} label={withLabel ? `${name} · ${placeholders[i].label}` : undefined} />
+      <ImagePlaceholder ratio={ratio} variant="maroon" label={withLabel ? name : undefined} />
     );
 
   return (
@@ -43,7 +35,7 @@ export default function ProductGallery({ name, images }: Props) {
         <div key={active} className={styles.mainInner}>{render(active, "1 / 1", true)}</div>
       </div>
 
-      <div className={styles.thumbs} role="group" aria-label="Product images">
+      {count > 1 && <div className={styles.thumbs} role="group" aria-label="Product images">
         {Array.from({ length: count }, (_, i) => (
           <button
             key={i}
@@ -56,7 +48,7 @@ export default function ProductGallery({ name, images }: Props) {
             {render(i, "1 / 1", false)}
           </button>
         ))}
-      </div>
+      </div>}
     </div>
   );
 }

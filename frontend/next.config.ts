@@ -9,6 +9,10 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [{ source: "/api/:path*", destination: `${BACKEND_URL}/api/:path*` }];
   },
+  images: {
+    // Product, banner and logo pictures are stored on Cloudinary (free plan).
+    remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com" }],
+  },
   experimental: {
     agentFeedback: true,
   },

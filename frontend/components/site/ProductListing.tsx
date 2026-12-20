@@ -1,28 +1,28 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { Product } from "@/lib/products";
-import { categories } from "@/lib/site";
+import { useSite } from "@/lib/SiteContext";
+import type { Product } from "@/lib/site";
 import ProductCard from "./ProductCard";
 import styles from "./ProductListing.module.css";
 
-type Sort = "featured" | "price-asc" | "price-desc" | "rating";
+type Sort = "featured" | "price-asc" | "price-desc";
 
 const sorters: Record<Sort, (a: Product, b: Product) => number> = {
   featured: () => 0, // keep the original (server-provided) order
   "price-asc": (a, b) => a.price - b.price,
   "price-desc": (a, b) => b.price - a.price,
-  rating: (a, b) => b.rating - a.rating || b.reviewCount - a.reviewCount,
 };
 
 // The page (server component) passes the products in; filtering and sorting
 // happen here with local state. Set showFilters={false} on category pages.
 export default function ProductListing({ products, showFilters = true }: { products: Product[]; showFilters?: boolean }) {
+  const { categories } = useSite();
   const [category, setCategory] = useState<string>("all");
   const [sort, setSort] = useState<Sort>("featured");
 
   const visible = useMemo(() => {
-    const list = category === "all" ? products : products.filter((p) => p.category === category);
+    const list = category === "all" ? products : products.filter((p) => p.category?.slug === category);
     return [...list].sort(sorters[sort]); // sort is stable, so "featured" keeps the original order
   }, [products, category, sort]);
 
@@ -31,7 +31,7 @@ export default function ProductListing({ products, showFilters = true }: { produ
       <div className="container">
         <h2 className="sr-only">Product list</h2>
         <div className={styles.bar}>
-          {showFilters && (
+          {showFilters && categories.length > 0 && (
             <div className={styles.chips} role="group" aria-label="Filter by category">
               {[{ slug: "all", name: "All" }, ...categories].map((c) => (
                 <button
@@ -55,7 +55,6 @@ export default function ProductListing({ products, showFilters = true }: { produ
                 <option value="featured">Featured</option>
                 <option value="price-asc">Price: low to high</option>
                 <option value="price-desc">Price: high to low</option>
-                <option value="rating">Top rated</option>
               </select>
             </label>
           </div>
@@ -64,7 +63,7 @@ export default function ProductListing({ products, showFilters = true }: { produ
         {visible.length === 0 ? (
           <div className={styles.empty}>
             <h2>No products found</h2>
-            <p>Nothing matches this selection yet.</p>
+            <p>{products.length === 0 ? "New products will appear here soon." : "Nothing matches this selection yet."}</p>
             {category !== "all" && (
               <button type="button" className="btn btn-outline" onClick={() => setCategory("all")}>Show all products</button>
             )}

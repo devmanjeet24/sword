@@ -4,19 +4,21 @@ import { useState } from "react";
 import { Check, Minus, Plus, ShoppingBag } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa6";
 import { MAX_QTY, MIN_QTY, useAddToCart } from "@/lib/cart";
-import { whatsappLink } from "@/lib/site";
-import type { Product } from "@/lib/products";
+import { useSite } from "@/lib/SiteContext";
+import { whatsappLink, type Product } from "@/lib/site";
 import styles from "./ProductPurchase.module.css";
 
 // Quantity selector + Add to cart + "Order on WhatsApp".
 export default function ProductPurchase({ product }: { product: Product }) {
   const [qty, setQty] = useState(1);
+  const { contact } = useSite();
+  const hasWhatsApp = Boolean(whatsappLink(contact));
   const { add, added, disabled } = useAddToCart(product);
 
   // Built on click so it can include the real page URL (only known in the browser).
   const orderOnWhatsApp = () => {
     const text = `Hello! I'd like to order ${qty} x ${product.name}.\n${window.location.href}`;
-    window.open(whatsappLink(text), "_blank", "noopener,noreferrer");
+    window.open(whatsappLink(contact, text), "_blank", "noopener,noreferrer");
   };
 
   return (
@@ -33,10 +35,12 @@ export default function ProductPurchase({ product }: { product: Product }) {
         </button>
       </div>
 
-      <button type="button" className={`btn btn-outline ${styles.wa}`} onClick={orderOnWhatsApp}>
-        <FaWhatsapp size={22} aria-hidden="true" />
-        Order on WhatsApp
-      </button>
+      {hasWhatsApp && (
+        <button type="button" className={`btn btn-outline ${styles.wa}`} onClick={orderOnWhatsApp}>
+          <FaWhatsapp size={22} aria-hidden="true" />
+          Order on WhatsApp
+        </button>
+      )}
     </div>
   );
 }

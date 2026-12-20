@@ -7,11 +7,25 @@ import { ChevronDown, Phone, ShoppingBag, Menu, X } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa6";
 import { useCart } from "@/lib/cart";
 import { useFocusTrap } from "@/lib/useFocusTrap";
-import { siteConfig, whatsappLink } from "@/lib/site";
+import { useSite } from "@/lib/SiteContext";
+import { telLink, whatsappLink } from "@/lib/site";
 import styles from "./Navbar.module.css";
 
 export default function Navbar() {
   const { totalItems, openCart } = useCart();
+  const site = useSite();
+  type NavItem = { label: string; href: string; children?: { label: string; href: string; description?: string }[] };
+  // Menu built from the categories created in the admin panel.
+  const nav: NavItem[] = [
+    { label: "Home", href: "/" },
+    ...(site.categories.length > 0
+      ? [{ label: "Categories", href: "/products", children: site.categories.map((c) => ({ label: c.name, href: `/category/${c.slug}`, description: c.description })) }]
+      : []),
+    { label: "All Products", href: "/products" },
+  ];
+  const wa = whatsappLink(site.contact);
+  const tel = telLink(site.contact);
+  const storeName = site.store.name || "Store";
   const pathname = usePathname();
   const isHome = pathname === "/";
 
@@ -87,18 +101,25 @@ export default function Navbar() {
   const isActive = (href: string, hasChildren?: boolean) =>
     hasChildren ? pathname.startsWith("/category") : href === "/" ? pathname === "/" : pathname.startsWith(href);
 
-  const clear = isHome && !scrolled; // transparent over the hero
+  const clear = isHome && site.has_banners && !scrolled; // transparent over the hero
   const cartLabel = `Open cart, ${totalItems} ${totalItems === 1 ? "item" : "items"}`;
 
   return (
     <>
       <header className={`${styles.header} ${clear ? styles.clear : styles.solid} ${scrolled ? styles.scrolled : ""}`}>
         <div className={styles.inner}>
-          <Link href="/" className={styles.logo}>{siteConfig.logoText}</Link>
+          <Link href="/" className={styles.logo}>
+            {site.store.logo_url ? (
+              // eslint-disable-next-line @next/next/no-img-element -- logo size is unknown, so a plain img keeps its natural ratio
+              <img src={site.store.logo_url} alt={storeName} style={{ height: 40, width: "auto", maxWidth: 180 }} />
+            ) : (
+              storeName
+            )}
+          </Link>
 
           {/* ---------- Desktop nav ---------- */}
           <nav className={styles.desktopNav} aria-label="Main">
-            {siteConfig.nav.map((item) =>
+            {nav.map((item) =>
               item.children ? (
                 <div
                   key={item.label}
@@ -189,7 +210,7 @@ export default function Navbar() {
         </div>
 
         <nav className={styles.panelNav} aria-label="Mobile">
-          {siteConfig.nav.map((item) =>
+          {nav.map((item) =>
             item.children ? (
               <div key={item.label}>
                 <button
@@ -220,12 +241,16 @@ export default function Navbar() {
         </nav>
 
         <div className={styles.panelFoot}>
-          <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp">
-            <FaWhatsapp size={22} aria-hidden="true" /> WhatsApp us
-          </a>
-          <a href={`tel:${siteConfig.phoneNumber}`} className="btn btn-primary">
-            <Phone size={20} strokeWidth={2} aria-hidden="true" /> Call us
-          </a>
+          {wa && (
+            <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp">
+              <FaWhatsapp size={22} aria-hidden="true" /> WhatsApp us
+            </a>
+          )}
+          {tel && (
+            <a href={tel} className="btn btn-primary">
+              <Phone size={20} strokeWidth={2} aria-hidden="true" /> Call us
+            </a>
+          )}
         </div>
       </aside>
     </>

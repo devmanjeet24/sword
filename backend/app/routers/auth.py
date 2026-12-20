@@ -1,4 +1,6 @@
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+import time
+
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -7,28 +9,34 @@ from app.core.deps import get_current_user
 from app.core.security import create_access_token, hash_password, verify_password
 from app.db import get_db
 from app.models.user import User
-from app.schemas.user import UserCreate, UserLogin, UserOut
+from app.schemas.user import UserLogin, UserOut
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
+# Simple brute-force guard: max 8 failed logins per email+IP in 15 minutes (kept in memory).
+_FAILS: dict[str, list[float]] = {}
+_WINDOW, _MAX_FAILS = 15 * 60, 8
 
-@router.post("/register", response_model=UserOut, status_code=201)
-def register(data: UserCreate, db: Session = Depends(get_db)):
-    email = data.email.strip().lower()
-    if db.scalar(select(User).where(User.email == email)):
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Email already registered")
-    # Role is ALWAYS "user" here. Admins are created with scripts/create_admin.py.
-    user = User(email=email, hashed_password=hash_password(data.password), role="user")
-    db.add(user)
-    db.commit()
-    db.refresh(user)
-    return user
+
+def _key(request: Request, email: str) -> str:
+    return f"{request.client.host if request.client else '?'}|{email}"
+
+
+def _recent_fails(key: str) -> list[float]:
+    now = time.time()
+    _FAILS[key] = [t for t in _FAILS.get(key, []) if now - t < _WINDOW]
+    return _FAILS[key]
 
 
 @router.post("/login", response_model=UserOut)
-def login(data: UserLogin, response: Response, db: Session = Depends(get_db)):
-    user = db.scalar(select(User).where(User.email == data.email.strip().lower()))
+def login(data: UserLogin, request: Request, response: Response, db: Session = Depends(get_db)):
+    email = data.email.strip().lower()
+    key = _key(request, email)
+    if len(_recent_fails(key)) >= _MAX_FAILS:
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Too many attempts. Please wait 15 minutes and try again.")
+    user = db.scalar(select(User).where(User.email == email))
     if not user or not user.is_active or not verify_password(data.password, user.hashed_password):
+        _FAILS[key].append(time.time())
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid email or password")
     response.set_cookie(
         key=settings.COOKIE_NAME,

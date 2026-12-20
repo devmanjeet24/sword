@@ -4,10 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { Check, ShoppingBag } from "lucide-react";
 import { useAddToCart } from "@/lib/cart";
-import { formatPrice } from "@/lib/site";
-import type { Product } from "@/lib/products";
+import { useSite } from "@/lib/SiteContext";
+import { discountPercent, formatPrice, type Product } from "@/lib/site";
 import ImagePlaceholder from "./ImagePlaceholder";
-import Stars from "./Stars";
 import styles from "./ProductCard.module.css";
 
 const variants = ["maroon", "charcoal", "gold"] as const;
@@ -16,8 +15,9 @@ const variants = ["maroon", "charcoal", "gold"] as const;
 // so we never nest a <button> inside an <a>.
 export default function ProductCard({ product }: { product: Product }) {
   const { add, added, disabled } = useAddToCart(product);
-  const save = product.originalPrice ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100) : 0;
-  const variant = variants[Number(product.id) % variants.length];
+  const { store } = useSite();
+  const save = discountPercent(product);
+  const variant = variants[product.id % variants.length];
 
   return (
     <article className={styles.card}>
@@ -36,13 +36,9 @@ export default function ProductCard({ product }: { product: Product }) {
         <h3 className={styles.name}>
           <Link href={`/product/${product.slug}`} className={styles.link}>{product.name}</Link>
         </h3>
-        <div className={styles.rating}>
-          <Stars rating={product.rating} size={14} />
-          <span>({product.reviewCount})</span>
-        </div>
         <p className={styles.price}>
-          <strong>{formatPrice(product.price)}</strong>
-          {product.originalPrice && <s>{formatPrice(product.originalPrice)}</s>}
+          <strong>{formatPrice(product.price, store.currency)}</strong>
+          {product.original_price && <s>{formatPrice(product.original_price, store.currency)}</s>}
         </p>
         <button type="button" className={`btn btn-primary ${styles.add}`} onClick={() => add()} disabled={disabled}>
           {disabled ? "Out of stock" : added ? (<><Check size={20} strokeWidth={2} aria-hidden="true" /> Added</>) : (<><ShoppingBag size={20} strokeWidth={2} aria-hidden="true" /> Add to cart</>)}

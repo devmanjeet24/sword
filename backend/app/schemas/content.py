@@ -1,0 +1,196 @@
+"""Request / response shapes for admin and public APIs (with input validation)."""
+from datetime import datetime
+from typing import Annotated
+
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints
+
+Str = Annotated[str, StringConstraints(strip_whitespace=True)]
+
+
+def _image_url(v: str) -> str:
+    v = v.strip()
+    if v and not v.startswith("https://"):
+        raise ValueError("Image address must start with https://")
+    return v
+
+
+def _link(v: str) -> str:
+    v = v.strip()
+    if v and not (v.startswith("/") and not v.startswith("//")) and not v.startswith(("https://", "http://", "tel:", "mailto:")):
+        raise ValueError("Link must start with /, https://, http://, tel: or mailto:")
+    return v
+
+
+def _digits(v: str) -> str:
+    return "".join(ch for ch in v if ch.isdigit())
+
+
+def _phone(v: str) -> str:
+    v = v.strip()
+    allowed = set("+0123456789 -()")
+    if v and not set(v) <= allowed:
+        raise ValueError("Phone number may only contain digits, spaces, + - ( )")
+    return v
+
+
+ImageUrl = Annotated[str, Field(max_length=500), AfterValidator(_image_url)]
+Link = Annotated[str, Field(max_length=500), AfterValidator(_link)]
+
+
+class In(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+
+class Out(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+
+# ---------- settings ----------
+class StoreSettingsIn(In):
+    store_name: str = Field("", max_length=120)
+    tagline: str = Field("", max_length=200)
+    description: str = Field("", max_length=500)
+    logo_url: ImageUrl = ""
+    favicon_url: ImageUrl = ""
+    footer_text: str = Field("", max_length=500)
+    currency_symbol: str = Field("₹", max_length=8)
+
+
+class StoreSettingsOut(Out, StoreSettingsIn):
+    pass
+
+
+class ContactSettingsIn(In):
+    phone_number: Annotated[str, Field(max_length=30), AfterValidator(_phone)] = ""
+    whatsapp_number: Annotated[str, Field(max_length=30), AfterValidator(_digits)] = ""
+    whatsapp_message: str = Field("", max_length=500)
+    email: str = Field("", max_length=255, pattern=r"^$|^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+class ContactSettingsOut(Out, ContactSettingsIn):
+    pass
+
+
+# ---------- banners ----------
+class BannerIn(In):
+    image_url: ImageUrl = ""
+    eyebrow: str = Field("", max_length=120)
+    heading: str = Field("", max_length=200)
+    subtext: str = Field("", max_length=500)
+    button_text: str = Field("", max_length=60)
+    button_link: Link = ""
+    is_active: bool = True
+
+
+class BannerOut(Out, BannerIn):
+    id: int
+    sort_order: int
+
+
+# ---------- home sections ----------
+class HomeSectionIn(In):
+    eyebrow: str = Field("", max_length=120)
+    title: str = Field("", max_length=200)
+    subtitle: str = Field("", max_length=500)
+    body: str = Field("", max_length=5000)
+    image_url: ImageUrl = ""
+    button_text: str = Field("", max_length=60)
+    button_link: Link = ""
+    is_visible: bool = True
+
+
+class HomeSectionOut(Out, HomeSectionIn):
+    id: int
+    key: str
+
+
+# ---------- categories ----------
+class CategoryIn(In):
+    name: str = Field(min_length=1, max_length=120)
+    slug: str | None = Field(None, max_length=140, pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+    description: str = Field("", max_length=500)
+    image_url: ImageUrl = ""
+    is_active: bool = True
+
+
+class CategoryOut(Out):
+    id: int
+    name: str
+    slug: str
+    description: str
+    image_url: str
+    sort_order: int
+    is_active: bool
+    product_count: int = 0
+
+
+class ReorderIn(In):
+    ids: list[int] = Field(max_length=1000)
+
+
+# ---------- products ----------
+class ProductIn(In):
+    name: str = Field(min_length=1, max_length=200)
+    slug: str | None = Field(None, max_length=220, pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+    category_id: int | None = None
+    description: str = Field("", max_length=10000)
+    features: list[Annotated[str, Field(min_length=1, max_length=200)]] = Field(default_factory=list, max_length=20)
+    price: float = Field(gt=0, lt=100_000_000)
+    discount_price: float | None = Field(None, gt=0, lt=100_000_000)
+    in_stock: bool = True
+    is_featured: bool = False
+    is_active: bool = True
+    images: list[ImageUrl] = Field(default_factory=list, max_length=12)  # in display order
+
+
+class ProductAdminOut(Out):
+    id: int
+    name: str
+    slug: str
+    category_id: int | None
+    category_name: str | None = None
+    description: str
+    features: list[str]
+    price: float
+    discount_price: float | None
+    in_stock: bool
+    is_featured: bool
+    is_active: bool
+    images: list[str]
+    updated_at: datetime
+
+
+# ---------- testimonials ----------
+class TestimonialIn(In):
+    name: str = Field(min_length=1, max_length=120)
+    place: str = Field("", max_length=120)
+    photo_url: ImageUrl = ""
+    rating: int = Field(5, ge=1, le=5)
+    review: str = Field(min_length=1, max_length=2000)
+    is_visible: bool = True
+
+
+class TestimonialOut(Out, TestimonialIn):
+    id: int
+    sort_order: int
+
+
+# ---------- about / policies ----------
+class AboutIn(In):
+    title: str = Field("", max_length=200)
+    intro: str = Field("", max_length=500)
+    body_html: str = Field("", max_length=100_000)
+    image_url: ImageUrl = ""
+
+
+class AboutOut(Out, AboutIn):
+    slug: str
+
+
+class PolicyIn(In):
+    title: str = Field("", max_length=200)
+    content_html: str = Field("", max_length=100_000)
+
+
+class PolicyOut(Out, PolicyIn):
+    slug: str

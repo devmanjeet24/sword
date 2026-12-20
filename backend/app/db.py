@@ -6,7 +6,8 @@ from app.core.config import settings
 
 # SQLite needs check_same_thread=False because FastAPI uses a thread pool.
 connect_args = {"check_same_thread": False} if settings.DATABASE_URL.startswith("sqlite") else {}
-engine = create_engine(settings.DATABASE_URL, connect_args=connect_args)
+# pool_pre_ping: Neon pauses idle databases; this quietly reconnects instead of failing.
+engine = create_engine(settings.DATABASE_URL, connect_args=connect_args, pool_pre_ping=True, pool_recycle=300)
 SessionLocal = sessionmaker(bind=engine, autoflush=False)
 
 

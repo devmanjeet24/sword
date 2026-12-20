@@ -5,35 +5,24 @@ import ProductCard from "@/components/site/ProductCard";
 import ProductGallery from "@/components/site/ProductGallery";
 import ProductPurchase from "@/components/site/ProductPurchase";
 import Reveal from "@/components/site/Reveal";
-import Stars from "@/components/site/Stars";
-import { getAllProducts, getProductBySlug, getProductsByCategory } from "@/lib/products";
-import { categories, formatPrice } from "@/lib/site";
+import { getProduct, getSite } from "@/lib/data";
+import { discountPercent, formatPrice } from "@/lib/site";
 import styles from "./product.module.css";
-
-// Every known slug is prerendered by generateStaticParams. We opt out of the
-// "instant navigation" check because wrapping the page in <Suspense> would make
-// unknown slugs return a streamed 200 instead of a real 404 status code.
-export const instant = false;
 
 type Props = { params: Promise<{ slug: string }> };
 
-export function generateStaticParams() {
-  return getAllProducts().map((p) => ({ slug: p.slug }));
-}
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const product = getProductBySlug((await params).slug);
-  return product ? { title: product.name, description: product.description } : { title: "Product not found" };
+  const data = await getProduct((await params).slug);
+  return data ? { title: data.product.name, description: data.product.description.slice(0, 160) || undefined } : { title: "Product not found" };
 }
 
 export default async function ProductPage({ params }: Props) {
-  const product = getProductBySlug((await params).slug);
-  if (!product) notFound();
-
-  const category = categories.find((c) => c.slug === product.category);
-  const save = product.originalPrice ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100) : 0;
-  const related = getProductsByCategory(product.category).filter((p) => p.id !== product.id).slice(0, 4);
-  const shortDescription = product.description.split(". ")[0].replace(/\.$/, "") + ".";
+  const [data, site] = await Promise.all([getProduct((await params).slug), getSite()]);
+  if (!data) notFound();
+  const { product, related } = data;
+  const money = (n: number) => formatPrice(n, site.store.currency);
+  const category = product.category;
+  const save = discountPercent(product);
 
   return (
     <>
@@ -53,39 +42,36 @@ export default async function ProductPage({ params }: Props) {
         <div className={`${styles.info} fade-up`} style={{ animationDelay: "0.1s" }}>
           <h1 className={styles.title}>{product.name}</h1>
 
-          <div className={styles.rating}>
-            <Stars rating={product.rating} size={18} />
-            <span>{product.rating} · {product.reviewCount} reviews</span>
-          </div>
-
           <p className={styles.price}>
-            <strong>{formatPrice(product.price)}</strong>
-            {product.originalPrice && <s>{formatPrice(product.originalPrice)}</s>}
+            <strong>{money(product.price)}</strong>
+            {product.original_price && <s>{money(product.original_price)}</s>}
             {save > 0 && <span className={styles.save}>Save {save}%</span>}
           </p>
 
-          <p className={product.inStock ? styles.inStock : styles.outStock}>
-            <span aria-hidden="true" /> {product.inStock ? "In stock" : "Out of stock"}
+          <p className={product.in_stock ? styles.inStock : styles.outStock}>
+            <span aria-hidden="true" /> {product.in_stock ? "In stock" : "Out of stock"}
           </p>
 
-          <p className={styles.short}>{shortDescription}</p>
-
-          <ul className={styles.features}>
-            {product.features.map((f) => <li key={f}>{f}</li>)}
-          </ul>
+          {product.features.length > 0 && (
+            <ul className={styles.features}>
+              {product.features.map((f) => <li key={f}>{f}</li>)}
+            </ul>
+          )}
 
           <ProductPurchase product={product} />
         </div>
       </section>
 
-      <section className={`section ${styles.descSection}`}>
-        <div className="container">
-          <Reveal>
-            <h2 className={styles.h2}>Description</h2>
-            <p className={styles.desc}>{product.description}</p>
-          </Reveal>
-        </div>
-      </section>
+      {product.description && (
+        <section className={`section ${styles.descSection}`}>
+          <div className="container">
+            <Reveal>
+              <h2 className={styles.h2}>Description</h2>
+              <p className={styles.desc} style={{ whiteSpace: "pre-line" }}>{product.description}</p>
+            </Reveal>
+          </div>
+        </section>
+      )}
 
       {related.length > 0 && (
         <section className="section section--alt">

@@ -1,7 +1,12 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import Sidebar from "@/components/admin/Sidebar";
+import { ToastProvider } from "@/components/admin/ui";
+import "./admin.css";
+
+export const metadata: Metadata = { title: "Admin panel", robots: { index: false, follow: false } };
 
 const BACKEND_URL = process.env.BACKEND_URL ?? "http://localhost:8000";
 
@@ -21,10 +26,9 @@ async function AdminGate({ children }: { children: React.ReactNode }) {
   if (user.role !== "admin" && user.role !== "superadmin") redirect("/login");
 
   return (
-    <div style={{ display: "flex", minHeight: "100vh" }}>
-      <Sidebar />
-      <main style={{ flex: 1, padding: 24 }}>{children}</main>
-    </div>
+    <ToastProvider>
+      <Sidebar email={user.email}>{children}</Sidebar>
+    </ToastProvider>
   );
 }
 

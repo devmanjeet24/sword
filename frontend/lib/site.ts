@@ -1,42 +1,58 @@
-// Single source of truth for store identity, contact details and navigation.
-// Change the name / logo text / contacts here and the whole site updates.
+// Types and small helpers for data that comes from the admin panel (via the API).
+// Nothing about the store (name, numbers, categories ...) is written in code any more.
 
-export type Category = { slug: string; name: string; blurb: string };
+export type Category = { id: number; slug: string; name: string; description: string; image_url: string };
 
-export const categories: Category[] = [
-  { slug: "wedding-swords", name: "Wedding Swords", blurb: "Ceremonial blades for the big day." },
-  { slug: "special-swords", name: "Special Swords", blurb: "Talwars, dhals and heritage pieces." },
-  { slug: "japanese-swords", name: "Japanese Swords", blurb: "Katana-style forged blades." },
-  { slug: "kirpans-kataars", name: "Small Kirpans & Kataars", blurb: "Compact, carry-friendly blades." },
-  { slug: "wall-hanging", name: "Wall Hanging Special", blurb: "Display pieces for your home." },
-];
-
-export const siteConfig = {
-  name: "Your Store Name", // placeholder - not decided yet
-  logoText: "Your Store Name", // text logo; swap for an image later
-  tagline: "Hand-forged blades with heritage",
-  description:
-    "Hand-forged ceremonial and heritage blades, made by skilled craftsmen and finished with care.",
-  whatsappNumber: "919999999999", // digits only, with country code (for wa.me links)
-  phoneNumber: "+919999999999",
-  email: "hello@example.com",
-  nav: [
-    { label: "Home", href: "/" },
-    { label: "Categories", href: "/categories", children: categories.map((c) => ({ label: c.name, href: `/category/${c.slug}`, description: c.blurb })) },
-    { label: "All Products", href: "/products" },
-  ] as { label: string; href: string; children?: { label: string; href: string; description?: string }[] }[],
-  footerLinks: [
-    { label: "Our Story", href: "/our-story" },
-    { label: "About Us", href: "/about" },
-    { label: "Refund Policy", href: "/refund-policy" },
-    { label: "Privacy Policy", href: "/privacy-policy" },
-    { label: "Terms", href: "/terms" },
-    { label: "Shipping Policy", href: "/shipping-policy" },
-  ],
-  currency: "₹",
+export type Product = {
+  id: number;
+  slug: string;
+  name: string;
+  description: string;
+  features: string[];
+  price: number; // what the customer pays
+  original_price: number | null; // struck-through regular price when on sale
+  in_stock: boolean;
+  is_featured: boolean;
+  images: string[];
+  category: { slug: string; name: string } | null;
 };
 
-export const whatsappLink = (text = "Hello! I have a question about a product.") =>
-  `https://wa.me/${siteConfig.whatsappNumber}?text=${encodeURIComponent(text)}`;
+export type SiteData = {
+  store: { name: string; tagline: string; description: string; logo_url: string; favicon_url: string; footer_text: string; currency: string };
+  contact: { phone: string; whatsapp: string; whatsapp_message: string; email: string };
+  categories: Category[];
+  pages: Record<string, boolean>; // page slug -> has content
+  has_banners: boolean;
+};
 
-export const formatPrice = (n: number) => `${siteConfig.currency}${n.toLocaleString("en-IN")}`;
+export type Banner = { id: number; image_url: string; eyebrow: string; heading: string; subtext: string; button_text: string; button_link: string };
+export type HomeSection = { eyebrow: string; title: string; subtitle: string; body: string; image_url: string; button_text: string; button_link: string; is_visible: boolean };
+export type Testimonial = { id: number; name: string; place: string; photo_url: string; rating: number; review: string };
+export type HomeData = { banners: Banner[]; sections: Record<string, HomeSection>; featured: Product[]; testimonials: Testimonial[] };
+
+export const emptySite: SiteData = {
+  store: { name: "", tagline: "", description: "", logo_url: "", favicon_url: "", footer_text: "", currency: "₹" },
+  contact: { phone: "", whatsapp: "", whatsapp_message: "", email: "" },
+  categories: [],
+  pages: {},
+  has_banners: false,
+};
+
+/** wa.me link for the number saved in the admin panel, or "" when no number is set. */
+export const whatsappLink = (contact: SiteData["contact"], text?: string) => {
+  const digits = contact.whatsapp.replace(/\D/g, "");
+  if (!digits) return "";
+  const message = text ?? contact.whatsapp_message;
+  return `https://wa.me/${digits}${message ? `?text=${encodeURIComponent(message)}` : ""}`;
+};
+
+/** tel: link for the phone number saved in the admin panel, or "". */
+export const telLink = (contact: SiteData["contact"]) => {
+  const n = contact.phone.replace(/[^\d+]/g, "");
+  return n ? `tel:${n}` : "";
+};
+
+export const formatPrice = (n: number, currency = "₹") => `${currency}${n.toLocaleString("en-IN")}`;
+
+export const discountPercent = (p: Pick<Product, "price" | "original_price">) =>
+  p.original_price ? Math.round(((p.original_price - p.price) / p.original_price) * 100) : 0;

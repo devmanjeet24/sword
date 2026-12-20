@@ -5,7 +5,7 @@
 // match (both start empty), which avoids hydration mismatches.
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from "react";
-import type { Product } from "./products";
+import type { Product } from "./site";
 
 export type CartItem = {
   productId: string;
@@ -118,7 +118,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       dispatch({
         type: "add",
         qty,
-        item: { productId: product.id, slug: product.slug, name: product.name, price: product.price, image: product.images[0] ?? "" },
+        item: { productId: String(product.id), slug: product.slug, name: product.name, price: product.price, image: product.images[0] ?? "" },
       });
       showToast(`Added to cart: ${product.name}`);
     },
@@ -164,7 +164,7 @@ export function useAddToCart(product: Product) {
 
   const add = useCallback(
     (qty = 1) => {
-      if (!product.inStock) return;
+      if (!product.in_stock) return;
       addItem(product, qty);
       setAdded(true);
       clearTimeout(timer.current);
@@ -173,5 +173,5 @@ export function useAddToCart(product: Product) {
     [addItem, product],
   );
 
-  return { add, added, disabled: !product.inStock };
+  return { add, added, disabled: !product.in_stock };
 }

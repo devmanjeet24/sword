@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Poppins } from "next/font/google";
-import { siteConfig } from "@/lib/site";
 import "./globals.css";
 
 // Fonts are exposed as CSS variables; globals.css maps them to --font-heading
@@ -16,11 +15,6 @@ const poppins = Poppins({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
 });
-
-export const metadata: Metadata = {
-  title: { default: `${siteConfig.name} | ${siteConfig.tagline}`, template: `%s | ${siteConfig.name}` },
-  description: siteConfig.description,
-};
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
