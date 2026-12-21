@@ -14,12 +14,12 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   const show = useCallback((text: string, kind: "ok" | "err" = "ok") => {
     clearTimeout(timer.current);
     setToast({ text, kind });
-    timer.current = setTimeout(() => setToast(null), kind === "err" ? 7000 : 2800);
+    timer.current = setTimeout(() => setToast(null), kind === "err" ? 8000 : 4000);
   }, []);
   return (
     <ToastCtx.Provider value={show}>
       {children}
-      {toast && <div className={`adm-toast ${toast.kind}`} role="status" aria-live="polite">{toast.text}</div>}
+      {toast && <div className={`adm-toast ${toast.kind}`} role="status" aria-live="polite">{toast.kind === "ok" ? "✓ " : "⚠ "}{toast.text}</div>}
     </ToastCtx.Provider>
   );
 }
