@@ -9,7 +9,7 @@ const PAGES = [
   { slug: "about", href: "/about", label: "About Us" },
   { slug: "refund-policy", href: "/refund-policy", label: "Refund Policy" },
   { slug: "privacy-policy", href: "/privacy-policy", label: "Privacy Policy" },
-  { slug: "terms", href: "/terms", label: "Terms" },
+  { slug: "terms", href: "/terms", label: "Terms & Conditions" },
   { slug: "shipping-policy", href: "/shipping-policy", label: "Shipping Policy" },
 ];
 

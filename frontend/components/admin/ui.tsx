@@ -100,7 +100,7 @@ export function Toggle({ checked, onChange, label }: { checked: boolean; onChang
 }
 
 export function Loading({ error }: { error?: string }) {
-  return error ? <p className="adm-err">{error}</p> : <p style={{ color: "#5f6877" }}>Loading…</p>;
+  return error ? <p className="adm-err" role="alert">{error}</p> : <p className="adm-loading" role="status"><i aria-hidden="true" />Loading…</p>;
 }
 
 export function confirmDelete(what: string) {

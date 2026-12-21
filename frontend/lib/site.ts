@@ -19,7 +19,7 @@ export type Product = {
 
 export type SiteData = {
   store: { name: string; tagline: string; description: string; logo_url: string; favicon_url: string; footer_text: string; currency: string };
-  contact: { phone: string; whatsapp: string; whatsapp_message: string; email: string };
+  contact: { phone: string; phone_tel: string; whatsapp: string; whatsapp_message: string; email: string };
   categories: Category[];
   pages: Record<string, boolean>; // page slug -> has content
   has_banners: boolean;
@@ -32,7 +32,7 @@ export type HomeData = { banners: Banner[]; sections: Record<string, HomeSection
 
 export const emptySite: SiteData = {
   store: { name: "", tagline: "", description: "", logo_url: "", favicon_url: "", footer_text: "", currency: "₹" },
-  contact: { phone: "", whatsapp: "", whatsapp_message: "", email: "" },
+  contact: { phone: "", phone_tel: "", whatsapp: "", whatsapp_message: "", email: "" },
   categories: [],
   pages: {},
   has_banners: false,
@@ -40,7 +40,7 @@ export const emptySite: SiteData = {
 
 /** wa.me link for the number saved in the admin panel, or "" when no number is set. */
 export const whatsappLink = (contact: SiteData["contact"], text?: string) => {
-  const digits = contact.whatsapp.replace(/\D/g, "");
+  const digits = contact.whatsapp.replace(/\D/g, ""); // the API already adds the country code
   if (!digits) return "";
   const message = text ?? contact.whatsapp_message;
   return `https://wa.me/${digits}${message ? `?text=${encodeURIComponent(message)}` : ""}`;
@@ -48,9 +48,24 @@ export const whatsappLink = (contact: SiteData["contact"], text?: string) => {
 
 /** tel: link for the phone number saved in the admin panel, or "". */
 export const telLink = (contact: SiteData["contact"]) => {
-  const n = contact.phone.replace(/[^\d+]/g, "");
+  const n = contact.phone_tel.replace(/[^\d+]/g, ""); // the API sends it as +<country code><number>
   return n ? `tel:${n}` : "";
 };
+
+/**
+ * Full international number (digits only) for what the admin typed. Same rules as the backend:
+ * "+91 98765 43210" or "0091..." are used as they are; a 10-digit number (a leading 0 is ignored) gets the country code.
+ * Used for the live preview in the admin panel.
+ */
+export function fullNumber(raw: string, countryCode = "91"): string {
+  const t = raw.trim();
+  const digits = t.replace(/\D/g, "");
+  if (!digits) return "";
+  const international = t.startsWith("+") || t.startsWith("00");
+  const local = digits.replace(/^0+/, "");
+  const cc = countryCode.replace(/\D/g, "").replace(/^0+/, "") || "91";
+  return !international && local.length === 10 ? cc + local : local;
+}
 
 export const formatPrice = (n: number, currency = "₹") => `${currency}${n.toLocaleString("en-IN")}`;
 

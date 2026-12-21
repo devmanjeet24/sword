@@ -6,7 +6,7 @@ import Sidebar from "@/components/admin/Sidebar";
 import { ToastProvider } from "@/components/admin/ui";
 import "./admin.css";
 
-export const metadata: Metadata = { title: "Admin panel", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: { default: "Dashboard | Admin", template: "%s | Admin" }, robots: { index: false, follow: false } };
 
 const BACKEND_URL = process.env.BACKEND_URL ?? "http://localhost:8000";
 
@@ -35,7 +35,7 @@ async function AdminGate({ children }: { children: React.ReactNode }) {
 // Suspense is required because the gate reads request-time data (cookies).
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
-    <Suspense fallback={<p style={{ padding: 24 }}>Loading…</p>}>
+    <Suspense fallback={<div className="adm adm-boot" role="status"><i aria-hidden="true" />Loading admin panel…</div>}>
       <AdminGate>{children}</AdminGate>
     </Suspense>
   );

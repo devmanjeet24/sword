@@ -35,7 +35,8 @@ class ContactSettings(TimestampMixin, Base):
     __tablename__ = "contact_settings"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     phone_number: Mapped[str] = mapped_column(String(30), default="")
-    whatsapp_number: Mapped[str] = mapped_column(String(30), default="")  # digits, with country code
+    whatsapp_number: Mapped[str] = mapped_column(String(30), default="")  # as typed; full number is worked out on read
+    default_country_code: Mapped[str] = mapped_column(String(6), default="91", server_default="91")
     whatsapp_message: Mapped[str] = mapped_column(String(500), default="")
     email: Mapped[str] = mapped_column(String(255), default="")
 

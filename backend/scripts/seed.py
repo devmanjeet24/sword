@@ -15,7 +15,8 @@ from app.models import AboutContent, ContactSettings, HomeSection, Policy, Store
 
 HOME_SECTIONS = ["categories", "featured", "craft", "testimonials"]
 ABOUT = {"about": "About Us", "our-story": "Our Story"}
-POLICIES = {"terms": "Terms", "refund-policy": "Refund Policy", "shipping-policy": "Shipping Policy", "privacy-policy": "Privacy Policy"}
+POLICIES = {"terms": "Terms & Conditions", "refund-policy": "Refund Policy", "shipping-policy": "Shipping Policy", "privacy-policy": "Privacy Policy"}
+OLD_POLICY_TITLES = {"terms": "Terms"}
 
 
 def main() -> int:
@@ -45,8 +46,11 @@ def main() -> int:
             if not db.scalar(select(AboutContent).where(AboutContent.slug == slug)):
                 db.add(AboutContent(slug=slug, title=title))
         for slug, title in POLICIES.items():
-            if not db.scalar(select(Policy).where(Policy.slug == slug)):
+            row = db.scalar(select(Policy).where(Policy.slug == slug))
+            if not row:
                 db.add(Policy(slug=slug, title=title))
+            elif row.title == OLD_POLICY_TITLES.get(slug):
+                row.title = title  # still the old default name: update it (custom titles are left alone)
         db.commit()
     print("- Default empty settings, home sections, About pages and policies are in place.")
     print("Seed finished. You can now log in at /login.")

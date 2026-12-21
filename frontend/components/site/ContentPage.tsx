@@ -1,4 +1,6 @@
+import type { Metadata } from "next";
 import Image from "next/image";
+import { notFound } from "next/navigation";
 import { getAbout, getPolicy } from "@/lib/data";
 import PageShell from "./PageShell";
 import styles from "./PageShell.module.css";
@@ -9,6 +11,8 @@ type Props = { kind: "about" | "policy"; slug: string; fallbackTitle: string };
 export default async function ContentPage({ kind, slug, fallbackTitle }: Props) {
   const page = kind === "about" ? await getAbout(slug) : await getPolicy(slug);
   const html = (kind === "about" ? page?.body_html : page?.content_html) ?? "";
+  // A page with no text is not published: visitors get the normal "not found" page (and search engines are told not to index it).
+  if (!html.trim()) notFound();
   const title = page?.title || fallbackTitle;
   return (
     <PageShell title={title} intro={page?.intro || undefined}>
@@ -17,12 +21,13 @@ export default async function ContentPage({ kind, slug, fallbackTitle }: Props) 
           <Image src={page.image_url} alt="" fill sizes="800px" style={{ objectFit: "cover" }} />
         </div>
       )}
-      {html ? <div dangerouslySetInnerHTML={{ __html: html }} /> : <p className={styles.empty}>This page has no content yet.</p>}
+      <div dangerouslySetInnerHTML={{ __html: html }} />
     </PageShell>
   );
 }
 
-export async function pageTitle(kind: "about" | "policy", slug: string, fallback: string) {
+export async function pageMeta(kind: "about" | "policy", slug: string, fallback: string): Promise<Metadata> {
   const page = kind === "about" ? await getAbout(slug) : await getPolicy(slug);
-  return page?.title || fallback;
+  const html = (kind === "about" ? page?.body_html : page?.content_html) ?? "";
+  return { title: page?.title || fallback, ...(html.trim() ? {} : { robots: { index: false, follow: false } }) };
 }

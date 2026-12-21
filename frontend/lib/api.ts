@@ -32,6 +32,7 @@ export async function api<T = unknown>(path: string, init: RequestInit = {}): Pr
 
 export const post = <T = unknown>(path: string, data: unknown) => api<T>(path, { method: "POST", body: JSON.stringify(data) });
 export const put = <T = unknown>(path: string, data: unknown) => api<T>(path, { method: "PUT", body: JSON.stringify(data) });
+export const patch = <T = unknown>(path: string, data: unknown) => api<T>(path, { method: "PATCH", body: JSON.stringify(data) });
 export const del = (path: string) => api<void>(path, { method: "DELETE" });
 
 /** Upload one image file. The server checks it, shrinks it and stores it on Cloudinary; returns the URL. */

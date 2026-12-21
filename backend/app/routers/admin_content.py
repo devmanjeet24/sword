@@ -377,7 +377,8 @@ def summary(db: Session = Depends(get_db)):
     return {
         "products": count(Product), "categories": count(Category), "banners": count(Banner),
         "testimonials": count(Testimonial),
-        "store_name_set": bool(store and store.store_name),
+        "store_name_set": bool(store and store.store_name.strip()),
+        "logo_set": bool(store and store.logo_url.strip()),
         "contact_set": bool(contact and (contact.phone_number or contact.whatsapp_number)),
         "images_ready": cfg.cloudinary_ready,
     }

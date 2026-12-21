@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import ContentPage, { pageTitle } from "@/components/site/ContentPage";
+import ContentPage, { pageMeta } from "@/components/site/ContentPage";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: await pageTitle("policy", "privacy-policy", "Privacy Policy") };
+  return pageMeta("policy", "privacy-policy", "Privacy Policy");
 }
 
 export default function Page() {

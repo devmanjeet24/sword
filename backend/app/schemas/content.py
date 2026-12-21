@@ -4,6 +4,8 @@ from typing import Annotated
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints
 
+from app.services.phone import clean_country_code, valid_length
+
 Str = Annotated[str, StringConstraints(strip_whitespace=True)]
 
 
@@ -21,15 +23,27 @@ def _link(v: str) -> str:
     return v
 
 
-def _digits(v: str) -> str:
-    return "".join(ch for ch in v if ch.isdigit())
-
-
 def _phone(v: str) -> str:
     v = v.strip()
     allowed = set("+0123456789 -()")
     if v and not set(v) <= allowed:
         raise ValueError("Phone number may only contain digits, spaces, + - ( )")
+    if v and not valid_length(v):
+        raise ValueError("Enter a 10-digit number, or the full number with country code (10 to 15 digits)")
+    return v
+
+
+def _country_code(v: str) -> str:
+    code = clean_country_code(v)
+    if not code:
+        raise ValueError("Country code must be 1 to 3 digits, for example 91")
+    return code
+
+
+def _currency(v: str) -> str:
+    v = v.strip()
+    if not 1 <= len(v) <= 3:
+        raise ValueError("Currency symbol must be 1 to 3 characters, for example ₹ or $")
     return v
 
 
@@ -53,7 +67,7 @@ class StoreSettingsIn(In):
     logo_url: ImageUrl = ""
     favicon_url: ImageUrl = ""
     footer_text: str = Field("", max_length=500)
-    currency_symbol: str = Field("₹", max_length=8)
+    currency_symbol: Annotated[str, Field(max_length=10), AfterValidator(_currency)] = "₹"
 
 
 class StoreSettingsOut(Out, StoreSettingsIn):
@@ -62,7 +76,8 @@ class StoreSettingsOut(Out, StoreSettingsIn):
 
 class ContactSettingsIn(In):
     phone_number: Annotated[str, Field(max_length=30), AfterValidator(_phone)] = ""
-    whatsapp_number: Annotated[str, Field(max_length=30), AfterValidator(_digits)] = ""
+    whatsapp_number: Annotated[str, Field(max_length=30), AfterValidator(_phone)] = ""
+    default_country_code: Annotated[str, Field(max_length=6), AfterValidator(_country_code)] = "91"
     whatsapp_message: str = Field("", max_length=500)
     email: str = Field("", max_length=255, pattern=r"^$|^[^@\s]+@[^@\s]+\.[^@\s]+$")
 

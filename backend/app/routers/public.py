@@ -9,6 +9,7 @@ from app.models import (
     StoreSettings, Testimonial,
 )
 from app.routers.admin_content import ABOUT_SLUGS, POLICY_SLUGS
+from app.services.phone import full_number
 
 
 def _no_store(response: Response):
@@ -49,6 +50,18 @@ def _visible_products():
     )
 
 
+def _contact(ct: ContactSettings | None) -> dict:
+    cc = ct.default_country_code if ct else "91"
+    phone = full_number(ct.phone_number, cc) if ct else ""
+    return {
+        "phone": ct.phone_number if ct else "",  # shown as typed
+        "phone_tel": f"+{phone}" if phone else "",  # for the tel: link
+        "whatsapp": full_number(ct.whatsapp_number, cc) if ct else "",  # digits with country code, for wa.me
+        "whatsapp_message": ct.whatsapp_message if ct else "",
+        "email": ct.email if ct else "",
+    }
+
+
 @router.get("/site")
 def site(db: Session = Depends(get_db)):
     """Everything the navbar, footer, floating buttons and page <head> need."""
@@ -64,10 +77,7 @@ def site(db: Session = Depends(get_db)):
             "favicon_url": st.favicon_url if st else "", "footer_text": st.footer_text if st else "",
             "currency": (st.currency_symbol if st else "") or "₹",
         },
-        "contact": {
-            "phone": ct.phone_number if ct else "", "whatsapp": ct.whatsapp_number if ct else "",
-            "whatsapp_message": ct.whatsapp_message if ct else "", "email": ct.email if ct else "",
-        },
+        "contact": _contact(ct),
         "categories": [_category(c) for c in cats],
         "has_banners": db.scalar(select(func.count(Banner.id)).where(Banner.is_active.is_(True))) > 0,
         "pages": pages,  # slug -> has content (the footer only links to pages that have content)

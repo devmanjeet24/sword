@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import ContentPage, { pageTitle } from "@/components/site/ContentPage";
+import ContentPage, { pageMeta } from "@/components/site/ContentPage";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: await pageTitle("policy", "terms", "Terms") };
+  return pageMeta("policy", "terms", "Terms & Conditions");
 }
 
 export default function Page() {
-  return <ContentPage kind="policy" slug="terms" fallbackTitle="Terms" />;
+  return <ContentPage kind="policy" slug="terms" fallbackTitle="Terms & Conditions" />;
 }

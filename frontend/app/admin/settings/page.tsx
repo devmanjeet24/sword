@@ -4,22 +4,30 @@ import { useState } from "react";
 import { put } from "@/lib/api";
 import { ImageUpload } from "@/components/admin/ImageUpload";
 import { Field, Loading, PageHead, useAction, useLoad } from "@/components/admin/ui";
+import { fullNumber } from "@/lib/site";
 
 type Store = { store_name: string; tagline: string; description: string; logo_url: string; favicon_url: string; footer_text: string; currency_symbol: string };
-type Contact = { phone_number: string; whatsapp_number: string; whatsapp_message: string; email: string };
+type Contact = { phone_number: string; whatsapp_number: string; whatsapp_message: string; email: string; default_country_code: string };
 
 function StoreForm({ initial }: { initial: Store }) {
   const [f, setF] = useState(initial);
   const { busy, run } = useAction();
   const set = (k: keyof Store) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
   return (
-    <form className="adm-card" onSubmit={(e) => { e.preventDefault(); run(() => put("/admin/settings", f)); }}>
+    <form className="adm-card" onSubmit={(e) => {
+      e.preventDefault();
+      run(async () => {
+        const symbol = f.currency_symbol.trim();
+        if (symbol.length < 1 || symbol.length > 3) throw new Error("Currency symbol must be 1 to 3 characters, for example ₹ or $");
+        await put("/admin/settings", { ...f, currency_symbol: symbol });
+      });
+    }}>
       <h2>Store details</h2>
       <p className="adm-sub">Shown in the menu bar, the footer and the browser tab.</p>
       <div className="adm-grid">
         <Field label="Store name"><input className="adm-input" value={f.store_name} onChange={set("store_name")} maxLength={120} /></Field>
         <Field label="Tagline" hint="Short line shown in the browser tab title."><input className="adm-input" value={f.tagline} onChange={set("tagline")} maxLength={200} /></Field>
-        <Field label="Currency symbol"><input className="adm-input" value={f.currency_symbol} onChange={set("currency_symbol")} maxLength={8} /></Field>
+        <Field label="Currency symbol" hint="1 to 3 characters, shown before every price. Example: ₹ or $ or Rs"><input className="adm-input" value={f.currency_symbol} onChange={set("currency_symbol")} maxLength={3} placeholder="₹" required /></Field>
       </div>
       <div className="adm-grid" style={{ marginTop: 16 }}>
         <Field label="Short description" hint="Used by Google and in the footer if no footer text is set."><textarea className="adm-input" value={f.description} onChange={set("description")} maxLength={500} /></Field>
@@ -38,13 +46,30 @@ function ContactForm({ initial }: { initial: Contact }) {
   const [f, setF] = useState(initial);
   const { busy, run } = useAction();
   const set = (k: keyof Contact) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
+  const cc = f.default_country_code;
+  const okLen = (v: string) => { const n = v.replace(/\D/g, "").replace(/^0+/, "").length; return n >= 10 && n <= 15; };
+  const waFull = okLen(f.whatsapp_number) ? fullNumber(f.whatsapp_number, cc) : "";
+  const telFull = okLen(f.phone_number) ? fullNumber(f.phone_number, cc) : "";
+  const tooShort = "Not a full number yet: type 10 digits, or the full number with country code";
   return (
-    <form className="adm-card" onSubmit={(e) => { e.preventDefault(); run(() => put("/admin/contact", f)); }}>
+    <form className="adm-card" onSubmit={(e) => {
+      e.preventDefault();
+      run(async () => {
+        for (const [label, v] of [["Phone number", f.phone_number], ["WhatsApp number", f.whatsapp_number]] as const) {
+          const n = v.replace(/\D/g, "").replace(/^0+/, "").length;
+          if (v.trim() && (n < 10 || n > 15)) throw new Error(`${label}: enter a 10-digit number, or the full number with country code (10 to 15 digits)`);
+        }
+        if (!/^\+?\s*0*\d{1,3}$/.test(f.default_country_code.trim())) throw new Error("Default country code must be 1 to 3 digits, for example 91");
+        const saved = await put<Contact>("/admin/contact", f);
+        setF(saved);
+      });
+    }}>
       <h2>Contact icons</h2>
       <p className="adm-sub">The green WhatsApp and Call buttons on the website use these numbers. Leave a number empty to hide that button.</p>
       <div className="adm-grid">
-        <Field label="Phone number (Call icon)" hint="Example: +91 98765 43210"><input className="adm-input" type="tel" value={f.phone_number} onChange={set("phone_number")} maxLength={30} /></Field>
-        <Field label="WhatsApp number" hint="With country code, e.g. 919876543210 (no + needed)"><input className="adm-input" type="tel" value={f.whatsapp_number} onChange={set("whatsapp_number")} maxLength={30} /></Field>
+        <Field label="Default country code" hint="Added automatically when a number has only 10 digits. India = 91."><input className="adm-input" inputMode="numeric" value={f.default_country_code} onChange={set("default_country_code")} maxLength={6} placeholder="91" required /></Field>
+        <Field label="Phone number (Call icon)" hint={telFull ? `The Call button will dial +${telFull}` : f.phone_number.trim() ? tooShort : "Type it any way you like: 98765 43210 or +91 98765 43210"}><input className="adm-input" type="tel" inputMode="tel" value={f.phone_number} onChange={set("phone_number")} maxLength={30} placeholder="98765 43210" /></Field>
+        <Field label="WhatsApp number" hint={waFull ? `The WhatsApp button will open wa.me/${waFull}` : f.whatsapp_number.trim() ? tooShort : "Type it any way you like: 98765 43210 or +91 98765 43210"}><input className="adm-input" type="tel" inputMode="tel" value={f.whatsapp_number} onChange={set("whatsapp_number")} maxLength={30} placeholder="98765 43210" /></Field>
         <Field label="Contact email"><input className="adm-input" type="email" value={f.email} onChange={set("email")} maxLength={255} /></Field>
       </div>
       <div style={{ marginTop: 16 }}>
