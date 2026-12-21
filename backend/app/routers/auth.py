@@ -19,7 +19,8 @@ _WINDOW, _MAX_FAILS = 15 * 60, 8
 
 
 def _key(request: Request, email: str) -> str:
-    return f"{request.client.host if request.client else '?'}|{email}"
+    # Not the client IP: behind Vercel + Render it is either the proxy's IP or a header the client can fake.
+    return email
 
 
 def _recent_fails(key: str) -> list[float]:

@@ -1,5 +1,5 @@
 """App settings, loaded from environment variables / backend/.env."""
-from pydantic import field_validator
+from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -37,6 +37,13 @@ class Settings(BaseSettings):
         if v.startswith("postgresql://"):
             v = "postgresql+psycopg://" + v[len("postgresql://"):]
         return v
+
+    @model_validator(mode="after")
+    def _production_checks(self):
+        # COOKIE_SECURE=true means "this is the live https site": refuse to start with a weak signing key.
+        if self.COOKIE_SECURE and (self.SECRET_KEY == "change-me-in-.env" or len(self.SECRET_KEY) < 32):
+            raise ValueError("SECRET_KEY must be a random text of at least 32 characters (see .env.example)")
+        return self
 
     @property
     def cloudinary_ready(self) -> bool:

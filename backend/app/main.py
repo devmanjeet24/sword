@@ -7,7 +7,8 @@ from app.core.config import settings
 from app.routers import admin, admin_content, auth, public
 
 # Tables are created by migrations:  alembic upgrade head   (see README)
-app = FastAPI(title="Sword API")
+# The interactive API docs would list every admin endpoint to anyone, so they are switched off.
+app = FastAPI(title="Sword API", docs_url=None, redoc_url=None, openapi_url=None)
 
 # CORS is only needed if the browser calls the backend directly; through the
 # Next.js /api rewrite it's same-origin. allow_credentials needs explicit origins.

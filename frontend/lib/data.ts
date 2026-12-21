@@ -1,9 +1,9 @@
 // Server-side data loading for the public site. Every call goes to the FastAPI
 // backend with cache: "no-store", so changes saved in the admin panel show up on
 // the very next page load.
+import { BACKEND_URL } from "./backend";
 import { emptySite, type Category, type HomeData, type Product, type SiteData } from "./site";
 
-const BACKEND_URL = process.env.BACKEND_URL ?? "http://localhost:8000";
 
 type Page = { slug: string; title: string; intro?: string; body_html?: string; content_html?: string; image_url?: string };
 

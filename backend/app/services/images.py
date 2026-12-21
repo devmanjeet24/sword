@@ -11,7 +11,7 @@ from app.core.config import settings
 
 ALLOWED_TYPES = {"image/jpeg", "image/png", "image/webp"}
 TARGET_BYTES = 450 * 1024  # aim to stay under ~500 KB
-Image.MAX_IMAGE_PIXELS = 50_000_000  # guards against "decompression bomb" files
+Image.MAX_IMAGE_PIXELS = 25_000_000  # guards against "decompression bomb" files and keeps memory low on a 512 MB server
 
 
 def _configure() -> None:

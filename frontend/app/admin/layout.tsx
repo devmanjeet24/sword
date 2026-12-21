@@ -3,12 +3,11 @@ import { Suspense } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import Sidebar from "@/components/admin/Sidebar";
+import { BACKEND_URL } from "@/lib/backend";
 import { ToastProvider } from "@/components/admin/ui";
 import "./admin.css";
 
 export const metadata: Metadata = { title: { default: "Dashboard | Admin", template: "%s | Admin" }, robots: { index: false, follow: false } };
-
-const BACKEND_URL = process.env.BACKEND_URL ?? "http://localhost:8000";
 
 // Server-side role check: ask the backend who the cookie belongs to.
 // Redirects to /login if not logged in or not an admin.
