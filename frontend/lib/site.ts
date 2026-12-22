@@ -20,6 +20,7 @@ export type Product = {
 export type SiteData = {
   store: { name: string; tagline: string; description: string; logo_url: string; favicon_url: string; footer_text: string; currency: string };
   contact: { phone: string; phone_tel: string; whatsapp: string; whatsapp_message: string; email: string };
+  payment: { qr_url: string; upi_id: string; note: string };
   categories: Category[];
   pages: Record<string, boolean>; // page slug -> has content
   has_banners: boolean;
@@ -33,6 +34,7 @@ export type HomeData = { banners: Banner[]; sections: Record<string, HomeSection
 export const emptySite: SiteData = {
   store: { name: "", tagline: "", description: "", logo_url: "", favicon_url: "", footer_text: "", currency: "₹" },
   contact: { phone: "", phone_tel: "", whatsapp: "", whatsapp_message: "", email: "" },
+  payment: { qr_url: "", upi_id: "", note: "" },
   categories: [],
   pages: {},
   has_banners: false,

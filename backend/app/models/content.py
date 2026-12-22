@@ -28,6 +28,10 @@ class StoreSettings(TimestampMixin, Base):
     favicon_url: Mapped[str] = mapped_column(String(500), default="")
     footer_text: Mapped[str] = mapped_column(String(500), default="")
     currency_symbol: Mapped[str] = mapped_column(String(8), default="₹")
+    # Payment: the owner's own QR code (an image). No payment gateway is involved.
+    payment_qr_url: Mapped[str] = mapped_column(String(500), default="", server_default="")
+    payment_upi_id: Mapped[str] = mapped_column(String(100), default="", server_default="")
+    payment_note: Mapped[str] = mapped_column(String(500), default="", server_default="")
 
 
 class ContactSettings(TimestampMixin, Base):

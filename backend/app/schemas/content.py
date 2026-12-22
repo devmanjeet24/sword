@@ -1,4 +1,5 @@
 """Request / response shapes for admin and public APIs (with input validation)."""
+import re
 from datetime import datetime
 from typing import Annotated
 
@@ -71,6 +72,23 @@ class StoreSettingsIn(In):
 
 
 class StoreSettingsOut(Out, StoreSettingsIn):
+    pass
+
+
+def _upi(v: str) -> str:
+    v = v.strip()
+    if v and not re.fullmatch(r"[A-Za-z0-9._-]{2,64}@[A-Za-z][A-Za-z0-9.-]{1,63}", v):
+        raise ValueError("UPI ID looks like name@bank, for example shop@okaxis")
+    return v
+
+
+class PaymentSettingsIn(In):
+    payment_qr_url: ImageUrl = ""
+    payment_upi_id: Annotated[str, Field(max_length=100), AfterValidator(_upi)] = ""
+    payment_note: str = Field("", max_length=500)
+
+
+class PaymentSettingsOut(Out, PaymentSettingsIn):
     pass
 
 

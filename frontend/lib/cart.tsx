@@ -53,6 +53,7 @@ function reducer(state: State, action: Action): State {
 
 type CartContextValue = {
   items: CartItem[];
+  hydrated: boolean; // false until the saved cart has been read from the browser
   totalItems: number;
   subtotal: number;
   addItem: (product: Product, qty?: number) => void;
@@ -128,6 +129,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo<CartContextValue>(
     () => ({
       items: state.items,
+      hydrated: state.hydrated,
       totalItems: state.items.reduce((n, i) => n + i.qty, 0),
       subtotal: state.items.reduce((n, i) => n + i.qty * i.price, 0),
       addItem,
@@ -139,7 +141,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       closeCart: () => setIsOpen(false),
       toast,
     }),
-    [state.items, addItem, isOpen, toast],
+    [state.items, state.hydrated, addItem, isOpen, toast],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

@@ -84,9 +84,8 @@ export default function CartDrawer() {
         {items.length > 0 && (
           <div className={styles.foot}>
             <div className={styles.subtotal}><span>Subtotal</span><strong>{money(subtotal)}</strong></div>
-            {/* Placeholder: checkout flow is not decided yet. */}
-            <button type="button" className="btn btn-primary" disabled style={{ width: "100%" }}>Checkout</button>
-            <p className={styles.note}>Checkout coming soon</p>
+            <Link href="/checkout" className="btn btn-primary" style={{ width: "100%" }} onClick={closeCart}>Checkout</Link>
+            <p className={styles.note}>You pay by scanning our QR code</p>
           </div>
         )}
       </aside>

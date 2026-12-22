@@ -78,6 +78,24 @@ def put_settings(data: s.StoreSettingsIn, db: Session = Depends(get_db)):
     return row
 
 
+@router.get("/payment", response_model=s.PaymentSettingsOut)
+def get_payment(db: Session = Depends(get_db)):
+    row = _single(db, StoreSettings)
+    db.commit()
+    return row
+
+
+@router.put("/payment", response_model=s.PaymentSettingsOut)
+def put_payment(data: s.PaymentSettingsIn, db: Session = Depends(get_db)):
+    row = _single(db, StoreSettings)
+    old = row.payment_qr_url
+    _apply(row, data)
+    db.commit()
+    if old and old != row.payment_qr_url:
+        delete_image(old)  # free space on Cloudinary when the QR code is replaced
+    return row
+
+
 @router.get("/contact", response_model=s.ContactSettingsOut)
 def get_contact(db: Session = Depends(get_db)):
     row = _single(db, ContactSettings)
@@ -379,6 +397,7 @@ def summary(db: Session = Depends(get_db)):
         "testimonials": count(Testimonial),
         "store_name_set": bool(store and store.store_name.strip()),
         "logo_set": bool(store and store.logo_url.strip()),
+        "payment_set": bool(store and store.payment_qr_url.strip()),
         "contact_set": bool(contact and (contact.phone_number or contact.whatsapp_number)),
         "images_ready": cfg.cloudinary_ready,
     }

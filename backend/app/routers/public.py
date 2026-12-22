@@ -78,6 +78,10 @@ def site(db: Session = Depends(get_db)):
             "currency": (st.currency_symbol if st else "") or "₹",
         },
         "contact": _contact(ct),
+        "payment": {
+            "qr_url": st.payment_qr_url if st else "", "upi_id": st.payment_upi_id if st else "",
+            "note": st.payment_note if st else "",
+        },
         "categories": [_category(c) for c in cats],
         "has_banners": db.scalar(select(func.count(Banner.id)).where(Banner.is_active.is_(True))) > 0,
         "pages": pages,  # slug -> has content (the footer only links to pages that have content)

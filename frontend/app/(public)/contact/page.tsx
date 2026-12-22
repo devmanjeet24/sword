@@ -28,8 +28,12 @@ export default async function Contact() {
           </a>
         </p>
       )}
-      <h2>Send a message</h2>
-      <ContactForm />
+      {(wa || contact.email) && (
+        <>
+          <h2>Send a message</h2>
+          <ContactForm />
+        </>
+      )}
     </PageShell>
   );
 }

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Loading, PageHead, useLoad } from "@/components/admin/ui";
 
-type Summary = { products: number; categories: number; banners: number; testimonials: number; store_name_set: boolean; logo_set: boolean; contact_set: boolean; images_ready: boolean };
+type Summary = { products: number; categories: number; banners: number; testimonials: number; store_name_set: boolean; logo_set: boolean; payment_set: boolean; contact_set: boolean; images_ready: boolean };
 
 export default function AdminDashboard() {
   const { data, error } = useLoad<Summary>("/admin/summary");
@@ -14,6 +14,7 @@ export default function AdminDashboard() {
     { done: data.store_name_set, text: "Add your store name", href: "/admin/settings" },
     { done: data.logo_set, text: "Add your logo", href: "/admin/settings" },
     { done: data.contact_set, text: "Add your phone / WhatsApp number", href: "/admin/settings" },
+    { done: data.payment_set, text: "Add your payment QR code", href: "/admin/settings" },
     { done: data.banners > 0, text: "Add a home page banner", href: "/admin/home" },
     { done: data.categories > 0, text: "Create your categories", href: "/admin/categories" },
     { done: data.products > 0, text: "Add your products", href: "/admin/products" },

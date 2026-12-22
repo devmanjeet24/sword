@@ -7,6 +7,7 @@ import { Field, Loading, PageHead, useAction, useLoad } from "@/components/admin
 import { fullNumber } from "@/lib/site";
 
 type Store = { store_name: string; tagline: string; description: string; logo_url: string; favicon_url: string; footer_text: string; currency_symbol: string };
+type Payment = { payment_qr_url: string; payment_upi_id: string; payment_note: string };
 type Contact = { phone_number: string; whatsapp_number: string; whatsapp_message: string; email: string; default_country_code: string };
 
 function StoreForm({ initial }: { initial: Store }) {
@@ -80,19 +81,51 @@ function ContactForm({ initial }: { initial: Contact }) {
   );
 }
 
+function PaymentForm({ initial }: { initial: Payment }) {
+  const [f, setF] = useState(initial);
+  const { busy, run } = useAction();
+  const set = (k: keyof Payment) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
+  return (
+    <form
+      className="adm-card"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void run(async () => {
+          const upi = f.payment_upi_id.trim();
+          if (upi && !/^[A-Za-z0-9._-]{2,64}@[A-Za-z][A-Za-z0-9.-]{1,63}$/.test(upi)) throw new Error("UPI ID looks like name@bank, for example shop@okaxis");
+          setF(await put<Payment>("/admin/payment", { ...f, payment_upi_id: upi }));
+        }).then(() => undefined);
+      }}
+    >
+      <h2>Payment (QR code)</h2>
+      <p className="adm-sub">Customers see this on the Checkout page. They scan your QR code with any UPI app, then send you the screenshot on WhatsApp. There is no payment gateway and no fee.</p>
+      <div className="adm-grid">
+        <Field label="Your payment QR code" hint="Upload a clear picture of your QR code (for example from Google Pay or PhonePe: My QR code). Keep it square and uncropped."><ImageUpload folder="settings" value={f.payment_qr_url} onChange={(v) => setF({ ...f, payment_qr_url: v })} /></Field>
+        <div style={{ display: "grid", gap: 16, alignContent: "start" }}>
+          <Field label="UPI ID (optional)" hint="Shown under the QR code with a Copy button. Example: shop@okaxis"><input className="adm-input" value={f.payment_upi_id} onChange={set("payment_upi_id")} maxLength={100} placeholder="shop@okaxis" autoCapitalize="none" /></Field>
+          <Field label="Note for customers (optional)" hint="For example: Please write your name in the payment remark."><textarea className="adm-input" value={f.payment_note} onChange={set("payment_note")} maxLength={500} /></Field>
+        </div>
+      </div>
+      <div className="adm-actions"><button className="adm-btn primary" disabled={busy}>{busy ? "Saving…" : "Save payment details"}</button></div>
+    </form>
+  );
+}
+
 export default function SettingsPage() {
   const store = useLoad<Store>("/admin/settings");
   const contact = useLoad<Contact>("/admin/contact");
+  const payment = useLoad<Payment>("/admin/payment");
   return (
     <>
       <PageHead title="Store & contact" sub="Your store identity and the phone / WhatsApp buttons." />
-      {store.data && contact.data ? (
+      {store.data && contact.data && payment.data ? (
         <>
           <StoreForm initial={store.data} />
           <ContactForm initial={contact.data} />
+          <PaymentForm initial={payment.data} />
         </>
       ) : (
-        <Loading error={store.error || contact.error} />
+        <Loading error={store.error || contact.error || payment.error} />
       )}
     </>
   );
