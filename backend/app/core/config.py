@@ -14,6 +14,15 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24
     COOKIE_NAME: str = "access_token"
     COOKIE_SECURE: bool = False  # set True in production (HTTPS only)
+    # "production" on the live server: forces secure cookies and refuses weak settings. "development" on your laptop.
+    ENVIRONMENT: str = "development"
+    # Extra browser origins allowed to call the API directly (comma separated). FRONTEND_URL is always allowed.
+    ALLOWED_ORIGINS: str = ""
+    # true only when our own Nginx sits in front (it sets X-Forwarded-For). Used for per-visitor limits.
+    TRUST_PROXY_HEADERS: bool = False
+    # How many orders one visitor (IP) / one phone number may place per hour. Keep the defaults on the live site.
+    ORDERS_PER_HOUR_IP: int = 10
+    ORDERS_PER_HOUR_PHONE: int = 5
 
     # Used only by `python -m scripts.seed` to create the first admin.
     ADMIN_EMAIL: str = ""
@@ -40,10 +49,20 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _production_checks(self):
+        if self.ENVIRONMENT.lower() not in ("development", "production"):
+            raise ValueError('ENVIRONMENT must be "development" or "production"')
+        # On the live site the login cookie is ALWAYS https-only, whatever COOKIE_SECURE says.
+        if self.ENVIRONMENT.lower() == "production":
+            self.COOKIE_SECURE = True
         # COOKIE_SECURE=true means "this is the live https site": refuse to start with a weak signing key.
         if self.COOKIE_SECURE and (self.SECRET_KEY == "change-me-in-.env" or len(self.SECRET_KEY) < 32):
             raise ValueError("SECRET_KEY must be a random text of at least 32 characters (see .env.example)")
         return self
+
+    @property
+    def cors_origins(self) -> list[str]:
+        extra = [o.strip().rstrip("/") for o in self.ALLOWED_ORIGINS.split(",") if o.strip()]
+        return list(dict.fromkeys([self.FRONTEND_URL.rstrip("/"), *extra]))
 
     @property
     def cloudinary_ready(self) -> bool:

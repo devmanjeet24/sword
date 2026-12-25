@@ -1,15 +1,19 @@
 """Public read-only API used by the website. Responses are never cached, so admin edits show up at once."""
-from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
+from app.core.config import settings
 from app.db import get_db
 from app.models import (
     AboutContent, Banner, Category, ContactSettings, HomeSection, Policy, Product,
     StoreSettings, Testimonial,
 )
 from app.routers.admin_content import ABOUT_SLUGS, POLICY_SLUGS
+from app.schemas.order import OrderCreate, OrderPlaced
+from app.services.orders import build_order, phone_key
 from app.services.phone import full_number
+from app.services.ratelimit import RateLimiter, client_ip
 
 
 def _no_store(response: Response):
@@ -156,3 +160,20 @@ def policy(slug: str, db: Session = Depends(get_db)):
     if row is None:
         return {"slug": slug, "title": "", "content_html": ""}
     return {"slug": slug, "title": row.title, "content_html": row.content_html}
+
+
+# ---------------- orders ----------------
+# 10 orders per hour per visitor, and 5 per hour per phone number (stops one person flooding the shop).
+orders_by_ip = RateLimiter(max_hits=settings.ORDERS_PER_HOUR_IP, window_seconds=60 * 60)
+orders_by_phone = RateLimiter(max_hits=settings.ORDERS_PER_HOUR_PHONE, window_seconds=60 * 60)
+
+
+@router.post("/orders", response_model=OrderPlaced, status_code=201)
+def place_order(data: OrderCreate, request: Request, db: Session = Depends(get_db)):
+    ip, phone = client_ip(request), phone_key(data.phone)
+    if orders_by_ip.blocked(ip) or orders_by_phone.blocked(phone):
+        raise HTTPException(429, "Too many orders in a short time. Please try again in a while, or contact us on WhatsApp.")
+    orders_by_ip.hit(ip)
+    orders_by_phone.hit(phone)
+    order = build_order(db, data)
+    return OrderPlaced(order_number=order.order_number, total=float(order.total))

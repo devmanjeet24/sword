@@ -22,7 +22,7 @@ test.describe("Admin: dashboard and store settings", () => {
     for (const name of ["Store & contact", "Home page", "Categories", "Products", "Testimonials", "About & Story", "Policy pages", "Admin users"]) {
       await page.getByRole("link", { name, exact: true }).click();
       await expect(page.getByRole("heading", { level: 1 }).first(), `page "${name}"`).toBeVisible();
-      await expect(page.locator("main").getByText(/Loading…|Something went wrong/), `page "${name}" must finish loading`).toHaveCount(0, { timeout: 15_000 });
+      await expect(page.locator("main").getByText(/Loading…|Something went wrong/).locator("visible=true"), `page "${name}" must finish loading`).toHaveCount(0, { timeout: 15_000 });
     }
   });
 

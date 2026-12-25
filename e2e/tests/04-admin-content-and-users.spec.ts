@@ -71,8 +71,13 @@ test.describe("Admin: home page content, testimonials, About, policies", () => {
     await page.goto("/admin/policies");
     await page.getByRole("button", { name: /Shipping/ }).first().click().catch(async () => page.getByText("Shipping Policy").first().click());
     const editor = page.locator(".ProseMirror").first();
-    await editor.click();
-    await page.keyboard.type("We ship within 3 days across India.");
+    await page.waitForLoadState("networkidle"); // let the editor receive the saved policy first
+    // the editor fills itself with the saved policy right after loading and can swallow the first keystrokes: retry until the text sticks
+    await expect(async () => {
+      await editor.click();
+      await editor.fill("We ship within 3 days across India.");
+      await expect(editor).toHaveText("We ship within 3 days across India.", { timeout: 1500 });
+    }).toPass({ timeout: 15_000 });
     await page.getByRole("button", { name: "Save policy" }).click();
     await expect(toast(page)).toContainText(/Saved/);
     await page.goto("/shipping-policy");

@@ -8,7 +8,8 @@ SRC="$E2E/../frontend"
 DST="$E2E/.tmp/fe"
 mkdir -p "$DST"
 if [ "${E2E_REUSE_BUILD:-0}" != "1" ] || [ ! -d "$DST/.next" ]; then
-  rsync -a --delete --exclude node_modules --exclude .next --exclude .env.local --exclude .env "$SRC/" "$DST/"
+  rsync -a --delete --exclude node_modules --exclude tests --exclude coverage --exclude vitest.config.ts --exclude .next --exclude .env.local --exclude .env "$SRC/" "$DST/"
+  rm -rf "$DST/tests" "$DST/coverage" "$DST/vitest.config.ts"  # unit tests are not part of the site build (their packages are not copied)
   if [ ! -d "$DST/node_modules" ]; then cp -cR "$SRC/node_modules" "$DST/node_modules" 2>/dev/null || cp -R "$SRC/node_modules" "$DST/node_modules"; fi
   cd "$DST"
   rm -rf .next

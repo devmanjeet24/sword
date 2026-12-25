@@ -45,6 +45,7 @@ from app.main import app  # noqa: E402
 from app.models import Category, Product, ProductImage, User  # noqa: E402
 from app.routers import admin as admin_router  # noqa: E402
 from app.routers import auth as auth_router  # noqa: E402
+from app.routers import public as public_router  # noqa: E402
 
 assert settings.DATABASE_URL == "sqlite://", "tests must never use a real database"
 
@@ -87,9 +88,13 @@ def client(engine):
 
 @pytest.fixture(autouse=True)
 def _reset_rate_limits():
+    for limiter in (public_router.orders_by_ip, public_router.orders_by_phone):
+        limiter.clear()
     auth_router._FAILS.clear()
     admin_router._PW_FAILS.clear()
     yield
+    for limiter in (public_router.orders_by_ip, public_router.orders_by_phone):
+        limiter.clear()
     auth_router._FAILS.clear()
     admin_router._PW_FAILS.clear()
 

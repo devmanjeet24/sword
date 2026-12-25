@@ -3,3 +3,4 @@ from app.models.content import (  # noqa: F401
     Product, ProductImage, StoreSettings, Testimonial,
 )
 from app.models.user import User  # noqa: F401
+from app.models.order import ORDER_STATUSES, Order  # noqa: F401

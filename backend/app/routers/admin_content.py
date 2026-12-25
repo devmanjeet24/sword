@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session, selectinload
 from app.core.deps import require_admin
 from app.db import get_db
 from app.models import (
-    AboutContent, Banner, Category, ContactSettings, HomeSection, Policy, Product,
+    AboutContent, Banner, Category, ContactSettings, HomeSection, Order, Policy, Product,
     ProductImage, StoreSettings, Testimonial,
 )
 from app.schemas import content as s
@@ -395,6 +395,7 @@ def summary(db: Session = Depends(get_db)):
     return {
         "products": count(Product), "categories": count(Category), "banners": count(Banner),
         "testimonials": count(Testimonial),
+        "new_orders": count(Order, Order.status == "new"),
         "store_name_set": bool(store and store.store_name.strip()),
         "logo_set": bool(store and store.logo_url.strip()),
         "payment_set": bool(store and store.payment_qr_url.strip()),

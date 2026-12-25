@@ -2,10 +2,10 @@ import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import CheckoutView from "@/components/site/CheckoutView";
-import { api } from "@/lib/api";
+import { api, post } from "@/lib/api";
 import { cartLine, makeProduct, makeSite, renderWithProviders, seedCart } from "./helpers";
 
-vi.mock("@/lib/api", () => ({ api: vi.fn() }));
+vi.mock("@/lib/api", () => ({ api: vi.fn(), post: vi.fn() }));
 
 const payment = { qr_url: "https://res.cloudinary.com/demo/qr.webp", upi_id: "shop@okaxis", note: "Write your name in the remark." };
 const site = (over = {}) => makeSite({ store: { name: "Sword Co" }, contact: { whatsapp: "919876543210" }, payment, ...over });
@@ -15,7 +15,7 @@ const show = (s = site()) => renderWithProviders(<CheckoutView />, { site: s });
 const katana = makeProduct({ id: 1, name: "Katana", price: 1200, original_price: 1500 });
 const dagger = makeProduct({ id: 2, name: "Dagger", slug: "dagger", price: 700 });
 
-beforeEach(() => { vi.mocked(api).mockReset(); });
+beforeEach(() => { vi.mocked(api).mockReset(); vi.mocked(post).mockReset(); });
 
 describe("Checkout: before there is anything to pay", () => {
   it("empty cart: friendly message and a link to the products", async () => {
@@ -151,54 +151,139 @@ describe("Checkout: paying with the shop's QR code", () => {
   });
 });
 
-describe("Checkout: 'I have paid' message", () => {
+async function fill(over: { name?: string; phone?: string; address?: string; note?: string } = {}) {
+  const v = { name: "Asha", phone: "9876543210", address: "12 MG Road, Pune 411001", note: "", ...over };
+  if (v.name) await userEvent.type(await screen.findByLabelText(/Your name/), v.name);
+  if (v.phone) await userEvent.type(screen.getByLabelText(/Phone number/), v.phone);
+  if (v.address) await userEvent.type(screen.getByLabelText(/Delivery address/), v.address);
+  if (v.note) await userEvent.type(screen.getByLabelText(/Note/), v.note);
+}
+const pay = () => userEvent.click(screen.getByRole("button", { name: /I have paid/ }));
+const cartNow = () => JSON.parse(localStorage.getItem("cart:v1") ?? "[]");
+
+describe("Checkout: saving the order, then WhatsApp", () => {
   beforeEach(() => {
     seedCart([cartLine({ productId: "1", name: "Katana", price: 1200, qty: 2 }), cartLine({ productId: "2", slug: "dagger", name: "Dagger", price: 700 })]);
     live(katana, dagger);
+    vi.mocked(post).mockResolvedValue({ order_number: "ORD-20261226-0001", total: 3100 });
   });
 
-  it("opens WhatsApp to the shop with the full order text", async () => {
-    const open = vi.spyOn(window, "open").mockReturnValue(null);
+  it("sends ONLY details + product ids and quantities (never prices)", async () => {
+    vi.spyOn(window, "open").mockReturnValue(null);
     show();
-    await userEvent.type(await screen.findByLabelText(/Your name/), "Asha");
-    await userEvent.click(screen.getByRole("button", { name: /I have paid/ }));
-    expect(open).toHaveBeenCalledTimes(1);
+    await fill({ note: "Ring the bell" });
+    await pay();
+    await screen.findByText(/ORD-20261226-0001/);
+    expect(post).toHaveBeenCalledWith("/public/orders", {
+      customer_name: "Asha", phone: "9876543210", address: "12 MG Road, Pune 411001", note: "Ring the bell",
+      items: [{ product_id: 1, qty: 2 }, { product_id: 2, qty: 1 }],
+    });
+  });
+
+  it("saves FIRST, then opens WhatsApp with the order number and the details", async () => {
+    const order: string[] = [];
+    vi.mocked(post).mockImplementation(async () => { order.push("save"); return { order_number: "ORD-20261226-0001", total: 3100 }; });
+    const open = vi.spyOn(window, "open").mockImplementation(() => { order.push("whatsapp"); return null; });
+    show();
+    await fill();
+    await pay();
+    await screen.findByText(/ORD-20261226-0001/);
+    expect(order).toEqual(["save", "whatsapp"]);
     const [url, target, features] = open.mock.calls[0] as [string, string, string];
     expect(url.startsWith("https://wa.me/919876543210?text=")).toBe(true);
     expect(target).toBe("_blank");
     expect(features).toContain("noopener");
-    const text = new URL(url).searchParams.get("text");
-    expect(text).toBe("Hello! I have paid ₹3,100 for my order (Asha):\n1. 2 x Katana - ₹2,400\n2. 1 x Dagger - ₹700\nTotal: ₹3,100\nI am sending the payment screenshot now.");
+    const text = new URL(url).searchParams.get("text")!;
+    expect(text).toContain("order ORD-20261226-0001");
+    expect(text).toContain("Name: Asha\nPhone: 9876543210\nAddress: 12 MG Road, Pune 411001");
+    expect(text).toContain("1. 2 x Katana - ₹2,400\n2. 1 x Dagger - ₹700\nTotal: ₹3,100");
   });
 
-  it("the name is optional", async () => {
+  it("the total in the message is the one the SERVER returned", async () => {
+    vi.mocked(post).mockResolvedValue({ order_number: "ORD-20261226-0002", total: 2999 });
     const open = vi.spyOn(window, "open").mockReturnValue(null);
     show();
-    await userEvent.click(await screen.findByRole("button", { name: /I have paid/ }));
-    const text = new URL((open.mock.calls[0] as [string])[0]).searchParams.get("text")!;
-    expect(text).toContain("for my order:");
-    expect(text).not.toContain("()");
+    await fill();
+    await pay();
+    await screen.findByText(/ORD-20261226-0002/);
+    expect(new URL((open.mock.calls[0] as [string])[0]).searchParams.get("text")).toContain("Total: ₹2,999");
   });
 
-  it("afterwards says thank you and offers to clear the cart", async () => {
+  it("success: the cart is cleared and a thank-you with the order number is shown", async () => {
     vi.spyOn(window, "open").mockReturnValue(null);
     show();
-    await userEvent.click(await screen.findByRole("button", { name: /I have paid/ }));
-    expect(screen.getByText("Thank you!")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Clear my cart" }));
-    expect(await screen.findByText("Your cart is empty.")).toBeInTheDocument();
-    expect(JSON.parse(localStorage.getItem("cart:v1")!)).toEqual([]);
+    await fill();
+    await pay();
+    expect(await screen.findByText(/Your order ORD-20261226-0001 is saved/)).toBeInTheDocument();
+    expect(cartNow()).toEqual([]);
+    expect(screen.getByRole("link", { name: "Continue shopping" })).toHaveAttribute("href", "/products");
   });
 
-  it("items that cannot be ordered are left out of the message", async () => {
+  it("failure: shows the error, does NOT open WhatsApp and KEEPS the cart", async () => {
+    vi.mocked(post).mockRejectedValue(new Error("“Katana” is out of stock. Please remove it and try again."));
+    const open = vi.spyOn(window, "open").mockReturnValue(null);
+    show();
+    await fill();
+    await pay();
+    expect(await screen.findByRole("alert")).toHaveTextContent("out of stock");
+    expect(open).not.toHaveBeenCalled();
+    expect(cartNow()).toHaveLength(2);
+    expect(screen.getByRole("button", { name: /I have paid/ })).toBeEnabled();
+  });
+
+  it("failure then retry works", async () => {
+    vi.mocked(post).mockRejectedValueOnce(new Error("Network down"));
+    vi.spyOn(window, "open").mockReturnValue(null);
+    show();
+    await fill();
+    await pay();
+    expect(await screen.findByRole("alert")).toHaveTextContent("Network down");
+    await pay();
+    expect(await screen.findByText(/ORD-20261226-0001/)).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("cannot be double-submitted while saving", async () => {
+    let finish!: (v: { order_number: string; total: number }) => void;
+    vi.mocked(post).mockReturnValue(new Promise((r) => { finish = r; }));
+    vi.spyOn(window, "open").mockReturnValue(null);
+    show();
+    await fill();
+    await pay();
+    const btn = screen.getByRole("button", { name: /Saving your order/ });
+    expect(btn).toBeDisabled();
+    await userEvent.click(btn);
+    expect(post).toHaveBeenCalledTimes(1);
+    finish({ order_number: "ORD-20261226-0001", total: 3100 });
+    await screen.findByText(/ORD-20261226-0001/);
+  });
+
+  it.each([
+    ["name", { name: "" }, /enter your name/],
+    ["phone", { phone: "12" }, /valid phone/],
+    ["address", { address: "short" }, /full delivery address/],
+  ])("missing/short %s is caught before anything is sent", async (_n, over, msg) => {
+    const open = vi.spyOn(window, "open").mockReturnValue(null);
+    show();
+    await fill(over);
+    await pay();
+    expect(await screen.findByRole("alert")).toHaveTextContent(msg);
+    expect(post).not.toHaveBeenCalled();
+    expect(open).not.toHaveBeenCalled();
+    expect(cartNow()).toHaveLength(2);
+  });
+
+  it("items that cannot be ordered are left out of the order and the message", async () => {
     live(katana); // the dagger disappeared
+    vi.mocked(post).mockResolvedValue({ order_number: "ORD-20261226-0003", total: 2400 });
     const open = vi.spyOn(window, "open").mockReturnValue(null);
     show();
     await waitFor(() => expect(screen.getByText("No longer available")).toBeInTheDocument());
-    await userEvent.click(screen.getByRole("button", { name: /I have paid/ }));
-    const text = new URL((open.mock.calls[0] as [string])[0]).searchParams.get("text")!;
-    expect(text).not.toContain("Dagger");
-    expect(text).toContain("Total: ₹2,400");
+    await fill();
+    await pay();
+    await screen.findByText(/ORD-20261226-0003/);
+    expect(vi.mocked(post).mock.calls[0][1]).toMatchObject({ items: [{ product_id: 1, qty: 2 }] });
+    expect(new URL((open.mock.calls[0] as [string])[0]).searchParams.get("text")).not.toContain("Dagger");
   });
 });
 
@@ -208,7 +293,7 @@ describe("Checkout: WhatsApp not set up", () => {
     live(katana);
     show(site({ contact: { whatsapp: "", phone: "98765 43211", phone_tel: "+919876543211", email: "a@b.co" } }));
     await screen.findByRole("img", { name: /QR/ });
-    expect(screen.queryByRole("button", { name: /I have paid/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /I have paid: place my order/ })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "98765 43211" })).toHaveAttribute("href", "tel:+919876543211");
     expect(screen.getByRole("link", { name: "a@b.co" })).toHaveAttribute("href", "mailto:a@b.co");
   });

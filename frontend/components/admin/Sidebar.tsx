@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { ExternalLink, FileText, Home, LayoutDashboard, LogOut, Menu, Package, ScrollText, Settings, Star, Tags, Users } from "lucide-react";
+import { ExternalLink, FileText, Home, LayoutDashboard, LogOut, Menu, Package, ScrollText, ShoppingBag, Settings, Star, Tags, Users } from "lucide-react";
 import { api } from "@/lib/api";
 
 const links = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/admin/orders", label: "Orders", icon: ShoppingBag },
   { href: "/admin/settings", label: "Store & contact", icon: Settings },
   { href: "/admin/home", label: "Home page", icon: Home },
   { href: "/admin/categories", label: "Categories", icon: Tags },

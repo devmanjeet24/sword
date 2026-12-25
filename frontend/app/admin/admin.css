@@ -63,6 +63,7 @@
 .adm-toggle input:focus-visible + i { outline: 2px solid var(--a-brand); outline-offset: 2px; }
 .adm-badge { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: .75rem; font-weight: 600; background: #e8eaee; color: #444b58; }
 .adm-badge.ok { background: #dff3e7; color: #146437; }
+.adm-badge.warn { background: #fff1d6; color: #7a4b00; }
 .adm-badge.off { background: #fde8e6; color: #8f1f16; }
 .adm-empty { padding: 28px; text-align: center; color: var(--a-soft); border: 1px dashed var(--a-line); border-radius: 12px; background: #fafbfc; }
 .adm-err { color: var(--a-danger); background: #fdf0ef; border: 1px solid #f0c4c0; padding: 10px 12px; border-radius: 8px; }

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Loading, PageHead, useLoad } from "@/components/admin/ui";
 
-type Summary = { products: number; categories: number; banners: number; testimonials: number; store_name_set: boolean; logo_set: boolean; payment_set: boolean; contact_set: boolean; images_ready: boolean };
+type Summary = { products: number; categories: number; banners: number; testimonials: number; new_orders: number; store_name_set: boolean; logo_set: boolean; payment_set: boolean; contact_set: boolean; images_ready: boolean };
 
 export default function AdminDashboard() {
   const { data, error } = useLoad<Summary>("/admin/summary");
@@ -25,6 +25,7 @@ export default function AdminDashboard() {
     <>
       <PageHead title="Dashboard" sub="Everything on the website is controlled from here." />
       <div className="adm-stats">
+        <Link className="adm-stat" href="/admin/orders"><b>{data.new_orders}</b><span>New orders</span></Link>
         <Link className="adm-stat" href="/admin/products"><b>{data.products}</b><span>Products</span></Link>
         <Link className="adm-stat" href="/admin/categories"><b>{data.categories}</b><span>Categories</span></Link>
         <Link className="adm-stat" href="/admin/home"><b>{data.banners}</b><span>Banners</span></Link>

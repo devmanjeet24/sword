@@ -14,6 +14,9 @@ export ADMIN_PASSWORD="E2e-Admin-Pass-2026"
 export CLOUDINARY_FOLDER="sword-e2e-test"
 export FRONTEND_URL="http://127.0.0.1:3011"
 export COOKIE_SECURE="false"
+# the real limits (10/hour) are covered by the unit tests; the browser tests place many orders from one address
+export ORDERS_PER_HOUR_IP="1000"
+export ORDERS_PER_HOUR_PHONE="1000"
 python -m alembic upgrade head >/dev/null
 python -m scripts.seed >/dev/null
 exec python -m uvicorn app.main:app --host 127.0.0.1 --port 8011

@@ -63,22 +63,41 @@ test.describe("Checkout page with the owner's payment QR code", () => {
     expect(u.searchParams.get("cu")).toBe("INR");
   });
 
-  test("'I have paid' opens WhatsApp to the shop with the full order text", async ({ page }) => {
+  test("'I have paid' saves the order first, then opens WhatsApp with the order number", async ({ page }) => {
     await fillCart(page, [{ slug: PRODUCTS.katana.slug, qty: 2 }]);
     await page.goto("/checkout");
-    await page.getByLabel(/Your name/).fill("Asha");
+    await page.getByLabel(/Your name/).fill("Asha Checkout");
+    await page.getByLabel(/Phone number/).fill("9811100001");
+    await page.getByLabel(/Delivery address/).fill("12 MG Road, Pune, 411001");
     await page.evaluate(() => { (window as any).__opened = []; window.open = ((u: string) => { (window as any).__opened.push(u); return null; }) as any; });
     await page.getByRole("button", { name: /I have paid/ }).click();
+    await expect(page.locator("main").getByText(/Your order ORD-\d{8}-\d{4} is saved/)).toBeVisible();
     const opened: string[] = await page.evaluate(() => (window as any).__opened);
     expect(opened).toHaveLength(1);
     expect(opened[0]).toContain(`wa.me/${CONTACT.whatsappFull}`);
     const text = decodeURIComponent(opened[0].split("text=")[1]);
-    expect(text).toContain("Asha");
+    expect(text).toMatch(/order ORD-\d{8}-\d{4}/);
+    expect(text).toContain("Asha Checkout");
+    expect(text).toContain("12 MG Road");
     expect(text).toContain(`2 x ${PRODUCTS.katana.name}`);
     expect(text).toContain(rupees(PRODUCTS.katana.discount * 2));
-    await expect(page.locator("main").getByText("Thank you!")).toBeVisible();
-    await page.getByRole("button", { name: "Clear my cart" }).click();
-    await expect(page.locator("main").getByText("Your cart is empty")).toBeVisible();
+    // the cart was emptied only after the order was saved
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem("cart:v1") || "[]"))).toEqual([]);
+  });
+
+  test("if the order cannot be saved: clear error, no WhatsApp, cart kept", async ({ page }) => {
+    await fillCart(page, [{ slug: PRODUCTS.plain.slug, qty: 1 }]);
+    await page.goto("/checkout");
+    await page.getByLabel(/Your name/).fill("Asha Failing");
+    await page.getByLabel(/Phone number/).fill("9811100002");
+    await page.getByLabel(/Delivery address/).fill("12 MG Road, Pune, 411001");
+    await page.route("**/api/public/orders", (r) => r.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ detail: "Could not save your order right now. Please try again." }) }));
+    await page.evaluate(() => { (window as any).__opened = []; window.open = ((u: string) => { (window as any).__opened.push(u); return null; }) as any; });
+    await page.getByRole("button", { name: /I have paid/ }).click();
+    await expect(page.getByRole("alert").filter({ hasText: "Could not save your order" })).toBeVisible();
+    expect(await page.evaluate(() => (window as any).__opened)).toHaveLength(0);
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem("cart:v1") || "[]"))).toHaveLength(1);
+    await expect(page.getByRole("button", { name: /I have paid/ })).toBeEnabled();
   });
 
   test("old prices and removed / sold-out products in the cart are corrected, never charged wrongly", async ({ page }) => {
