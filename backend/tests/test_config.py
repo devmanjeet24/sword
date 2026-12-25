@@ -46,3 +46,30 @@ class TestCloudinaryReady:
         assert not make().cloudinary_ready
         assert not make(CLOUDINARY_CLOUD_NAME="a", CLOUDINARY_API_KEY="b").cloudinary_ready
         assert make(CLOUDINARY_CLOUD_NAME="a", CLOUDINARY_API_KEY="b", CLOUDINARY_API_SECRET="c").cloudinary_ready
+
+
+class TestProductionMode:
+    def test_production_forces_secure_cookies(self):
+        assert make(ENVIRONMENT="production", COOKIE_SECURE=False, SECRET_KEY="k" * 40).COOKIE_SECURE is True
+
+    def test_production_refuses_default_or_short_key(self):
+        with pytest.raises(ValueError):
+            make(ENVIRONMENT="production", SECRET_KEY="change-me-in-.env")
+        with pytest.raises(ValueError):
+            make(ENVIRONMENT="production", SECRET_KEY="short")
+
+    def test_unknown_environment_name_refused(self):
+        with pytest.raises(ValueError):
+            make(ENVIRONMENT="prod")
+
+    def test_development_is_the_default(self):
+        s = make()
+        assert s.ENVIRONMENT == "development" and s.COOKIE_SECURE is False
+
+    def test_cors_origins_come_from_env(self):
+        s = make(FRONTEND_URL="https://shop.example.com/", ALLOWED_ORIGINS="https://a.example.com, https://b.example.com/ ,,https://shop.example.com")
+        assert s.cors_origins == ["https://shop.example.com", "https://a.example.com", "https://b.example.com"]
+
+    def test_order_limits_default(self):
+        s = make()
+        assert (s.ORDERS_PER_HOUR_IP, s.ORDERS_PER_HOUR_PHONE) == (10, 5)
