@@ -6,12 +6,14 @@ import type { Product } from "@/lib/site";
 import ProductCard from "./ProductCard";
 import styles from "./ProductListing.module.css";
 
-type Sort = "featured" | "price-asc" | "price-desc";
+type Sort = "featured" | "price-asc" | "price-desc" | "top-rated";
 
 const sorters: Record<Sort, (a: Product, b: Product) => number> = {
   featured: () => 0, // keep the original (server-provided) order
   "price-asc": (a, b) => a.price - b.price,
   "price-desc": (a, b) => b.price - a.price,
+  // Products have no customer ratings in the database, so "Top rated" = the shop's own best picks (marked Featured) first.
+  "top-rated": (a, b) => Number(b.is_featured) - Number(a.is_featured),
 };
 
 // The page (server component) passes the products in; filtering and sorting
@@ -55,6 +57,7 @@ export default function ProductListing({ products, showFilters = true }: { produ
                 <option value="featured">Featured</option>
                 <option value="price-asc">Price: low to high</option>
                 <option value="price-desc">Price: high to low</option>
+                <option value="top-rated">Top rated</option>
               </select>
             </label>
           </div>

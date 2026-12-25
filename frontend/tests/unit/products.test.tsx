@@ -76,10 +76,10 @@ describe("product listing: filtering", () => {
 describe("product listing: sorting", () => {
   const sortBy = (value: string) => userEvent.selectOptions(screen.getByRole("combobox", { name: /Sort by/ }), value);
 
-  it("offers featured, low to high and high to low", () => {
+  it("offers featured, low to high, high to low and top rated", () => {
     render();
     const options = within(screen.getByRole("combobox")).getAllByRole("option").map((o) => o.textContent);
-    expect(options).toEqual(["Featured", "Price: low to high", "Price: high to low"]);
+    expect(options).toEqual(["Featured", "Price: low to high", "Price: high to low", "Top rated"]);
   });
 
   it("price low to high", async () => {
@@ -99,6 +99,12 @@ describe("product listing: sorting", () => {
     await sortBy("price-asc");
     await sortBy("featured");
     expect(shownNames()).toEqual(["Mid Sword", "Cheap Dagger", "Pricey Sword", "Loose Item"]);
+  });
+
+  it("Top rated puts the shop's featured picks first and keeps the rest in order", async () => {
+    render([makeProduct({ id: 1, name: "Plain A" }), makeProduct({ id: 2, name: "Best B", is_featured: true }), makeProduct({ id: 3, name: "Plain C" }), makeProduct({ id: 4, name: "Best D", is_featured: true })]);
+    await sortBy("top-rated");
+    expect(shownNames()).toEqual(["Best B", "Best D", "Plain A", "Plain C"]);
   });
 
   it("sorting uses the price the customer pays (the sale price)", async () => {
