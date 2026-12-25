@@ -1,0 +1,4 @@
+# Only needed to run the tests (not on the live server):  pip install -r requirements-dev.txt
+-r requirements.txt
+pytest==9.2.0
+pytest-cov==7.1.0

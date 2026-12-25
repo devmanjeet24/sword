@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 def slugify(text: str) -> str:
     s = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
-    return s[:100] or "item"
+    return s[:100].strip("-") or "item"  # cutting at 100 can leave a "-" at the end: strip again
 
 
 def unique_slug(db: Session, model, base: str, exclude_id: int | None = None) -> str:
